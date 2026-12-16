@@ -9,7 +9,6 @@ const canvas = document.querySelector('#arena');
 const ctx = canvas.getContext('2d');
 const arenaWrap = document.querySelector('#arena-wrap');
 const firstRoundHint = document.querySelector('#first-round-hint');
-const touchControls = document.querySelector('#touch-controls');
 const screens = Object.fromEntries(['menu', 'skins', 'battle', 'upgrade', 'ending', 'roster', 'zoo'].map(id => [id, document.getElementById(id)]));
 const ballSkins = [
   { name: 'Архэ', redName: 'Хаос', idea: 'ИСТОК МАТЕРИИ', redIdea: 'БЕЗОБРАЗНОЕ НАЧАЛО', bonus: 'swift', bonusText: 'Скорость планеты +25%', detail: '#d8d5c9', mark: 'crater' },
@@ -25,8 +24,8 @@ const ballSkins = [
 const BASE_MOVE_SPEED = 500;
 const LIGHT_ORBIT_SPEED_RATE = .15;
 const relics = [
-  { id: 'swiftmove', branch: 'control', name: 'Боковая тяга', text: 'Быстрее влево и вправо', stat: 'moveSpeedX', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
-  { id: 'verticaldrive', branch: 'control', name: 'Осевая тяга', text: 'Быстрее вверх и вниз', stat: 'moveSpeedY', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
+  { id: 'swiftmove', branch: 'control', name: 'Боковая тяга', text: 'Выше скорость по горизонтали', stat: 'moveSpeedX', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
+  { id: 'verticaldrive', branch: 'control', name: 'Осевая тяга', text: 'Выше скорость по вертикали', stat: 'moveSpeedY', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
   { id: 'smallbody', branch: 'control', name: 'Лёгкая орбита', text: 'Планета меньше и быстрее', stat: 'smallBody', value: 1, maxLevel: 2 },
   { id: 'chargerate', branch: 'control', name: 'Упругий удар', text: 'После отбивания скорость растёт на 20%', stat: 'impact', value: .2, maxLevel: 3 },
   { id: 'resonance', branch: 'control', name: 'Рост планеты', text: 'Немного увеличивает планету', stat: 'planetSize', value: 3, maxLevel: 3 },
@@ -68,8 +67,8 @@ const relicBranches = [
 ];
 const relicById = new Map(relics.map(card => [card.id, card]));
 const relicUpgradeTexts = {
-  swiftmove: (rank, card) => `По горизонтали +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
-  verticaldrive: (rank, card) => `По вертикали +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
+  swiftmove: (rank, card) => `Скорость по горизонтали +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
+  verticaldrive: (rank, card) => `Скорость по вертикали +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
   smallbody: rank => `Планета меньше, скорость +${asPercent(rank * LIGHT_ORBIT_SPEED_RATE)}`,
   chargerate: rank => `Скорость отскока +${rank * 20}%`,
   resonance: rank => `Планета крупнее на ${fivePercent(rank * 3 / 19)}`,
@@ -77,7 +76,7 @@ const relicUpgradeTexts = {
   satellite: rank => `Луны для перехвата +${rank}`,
   moonmass: rank => `Луны крупнее на ${fivePercent(rank * 2 / 6)}`,
   moonreturn: rank => `Луна вернётся через ${formatRelicNumber(lunarRecoveryTime(rank))} с`,
-  twinmoon: rank => `Вращение +${rank * 30}%. Луна держит ${1 + Math.min(2, rank)} удара`,
+  twinmoon: rank => `Скорость вращения +${rank * 30}%. Луна держит ${1 + Math.min(2, rank)} удара`,
   orbitglass: rank => `Радиус орбиты +${fivePercent(rank * 12 / 54)}. Луны тянутся к астероидам`,
   bigshot: rank => `Размер астероида +${fivePercent(rank * 5 / 18)}`,
   kineticdrive: (rank, card) => `Скорость при запуске +${asPercent(rank * card.value)}`,
@@ -89,7 +88,7 @@ const relicUpgradeTexts = {
   rearplates: (rank, card) => `Пластины длиннее на ${fivePercent(Math.min(100, rank * card.value) / 120)}`,
   cornerguards: rank => `Размер уголков +${fivePercent(Math.min(3, rank) * 11 / 18)}`,
   platelayers: rank => `Слоёв: ${1 + Math.min(2, rank)}. Длина −${layerWidthPenalty(rank) * 100}%, восстановление +${formatRelicNumber(layerRecoveryPenalty(rank))} с`,
-  ironcore: rank => `Отскок от пластины +${Math.round(plateReflectRate(rank) * 100)}%`,
+  ironcore: rank => `Скорость отскока от пластины +${Math.round(plateReflectRate(rank) * 100)}%`,
   lastlight: (rank, card) => `Чем меньше пластин, тем быстрее отскок. До +${asPercent(rank * card.value)}`,
   shieldslow: (rank, card) => `Отскок от пластины медленнее на ${Math.round(Math.min(.5, rank * card.value) * 100)}%`,
   wallcounter: rank => `Удар по чужому щиту чинит ${rank === 1 ? "слой" : rank + " слоя"} твоего`,
@@ -311,7 +310,6 @@ const state = {
   mode: 'ai', phase: 'menu', running: false, lastTime: 0, players: [], shots: [], pendingShots: [], shotImpacts: [], slowFields: [], tapMarks: [], particles: [], gestures: new Map(), chosenSkins: [0, 4], chosenSkinHalves: [[0, 0], [4, 4]], skinHalfFocus: 0, skinConfirmed: [false, false], selectingPlayer: 0, roundIntro: 0, serveOwner: 0, nextServeOwner: null, aiServeDirection: 1, serveAngle: 0, serveBall: null, serveAimPointer: null,
   matchScore: [0, 0], campaignWins: [0, 0], duelsPlayed: 0, matchWinner: null, newlyUnlockedSynergy: null, upgradeOffers: [], startDuelTimer: 0, skinPickerSynergyKey: '', sessionRoundWins: 0, sessionXp: 0, careerRecorded: false, chargeNodes: [], blockNodes: [],
   upgradeChoices: [null, null], upgradeFocus: [0, 0], upgradePrevious: [null, null], continueTimer: 0, keys: new Set(), keyboardActive: [false, false], zooMode: false, zooSkin: 0, zooLoadout: {},
-  mobileMoveAxis: [{ x: 0, y: 0 }, { x: 0, y: 0 }], stickPointers: [null, null],
   aiDifficulty: 0, aiThink: 0, aiAimOffset: 0,
   aiTimer: .8, aiMoveTimer: 0, hitstop: 0, shake: 0, spawnClock: 2.4, nodeSpawnTimers: [0, 0], blockSpawnTimers: [0, 0],
   ambient: Array.from({ length: 54 }, (_, i) => ({ x: (i * 157 + 37) % W, y: (i * 113 + 53) % H, size: i % 7 === 0 ? 2 : 1, phase: i * .7 }))
@@ -455,8 +453,6 @@ function switchScreen(id) {
   Object.entries(screens).forEach(([name, node]) => node.classList.toggle('hidden', name !== id));
   state.phase = id;
   syncMusic(id);
-  touchControls.classList.toggle('hidden', id !== 'battle' || !window.matchMedia('(pointer: coarse)').matches);
-  touchControls.querySelectorAll('.virtual-stick').forEach(stick => stick.classList.toggle('hidden', Number(stick.dataset.player) === 1 && state.mode !== 'pvp'));
   if (id === 'battle') resizeCanvas();
 }
 
@@ -612,7 +608,6 @@ function hasCompleteSkinSelection(player) {
 function renderSkinPicker() {
   const players = document.querySelector('#skin-players'), options = document.querySelector('#skin-options');
   const isLocal = state.mode === 'pvp', pickingBlue = state.selectingPlayer === 0;
-  document.querySelector('#skins').classList.toggle('player-two-view', isLocal && !pickingBlue && window.matchMedia('(pointer: coarse)').matches);
   players.innerHTML = isLocal ? `<span class="skin-player skin-${pickingBlue ? 'blue' : 'red'} active">ВЫБОР ${pickingBlue ? 'СИНЕЙ' : 'КРАСНОЙ'} ПЛАНЕТЫ</span>` : '';
   document.querySelector('#skin-return-blue').classList.toggle('hidden', !isLocal || pickingBlue);
   const skinTurn = document.querySelector('#skin-turn');
@@ -774,10 +769,8 @@ function partyLabel(number) {
 
 function startRound() {
   clearTimeout(state.continueTimer); state.continueTimer = 0;
-  state.mobileMoveAxis = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; state.stickPointers = [null, null];
   state.phase = 'battle';
   syncMusic('battle');
-  document.querySelector('#battle').classList.toggle('local-player-two-view', state.mode === 'pvp' && (state.matchScore[0] + state.matchScore[1]) % 2 === 1 && window.matchMedia('(max-width:700px) and (orientation: portrait) and (pointer: coarse)').matches);
   state.players.forEach(player => {
     const extraLife = planetBonusStrength(player, 'extraLife');
     const lifeCount = extraLife > 0 ? 4 : 3;
@@ -1025,8 +1018,7 @@ function moveOpeningServer(dt) {
     const target = clampTarget(player.index, W / 2 + offset, MID - 35);
     player.targetX = target.x; player.targetY = target.y;
   } else {
-    const touch = state.mobileMoveAxis[player.index], keys = keyboardAxis(player.index);
-    const axis = Math.hypot(touch.x, touch.y) > .08 ? touch : keys, length = Math.hypot(axis.x, axis.y);
+    const axis = keyboardAxis(player.index), length = Math.hypot(axis.x, axis.y);
     if (length > .08) {
     const stats = statsFor(player);
     player.targetX = player.x + axis.x / length * stats.moveSpeedX * dt;
@@ -1061,8 +1053,7 @@ function moveOpeningOpponent(dt) {
     player.targetX += (projectedX - player.targetX) * blend;
     player.targetY += (targetY - player.targetY) * blend;
   } else {
-    const touch = state.mobileMoveAxis[index], keys = keyboardAxis(index);
-    const axis = Math.hypot(touch.x, touch.y) > .08 ? touch : keys, length = Math.hypot(axis.x, axis.y);
+    const axis = keyboardAxis(index), length = Math.hypot(axis.x, axis.y);
     if (length > .08) {
       player.targetX = player.x + axis.x / length * stats.moveSpeedX * dt;
       player.targetY = player.y + axis.y / length * stats.moveSpeedY * dt;
@@ -1385,7 +1376,7 @@ function update(dt, raw, now) {
   }
   if (!state.roundIntro && state.mode === 'ai') updateAI(raw);
   for (const player of state.players) {
-    const moveStats = statsFor(player), touchAxis = state.mobileMoveAxis[player.index], axis = Math.hypot(touchAxis.x, touchAxis.y) > .08 ? touchAxis : keyboardAxis(player.index), axisLength = Math.hypot(axis.x, axis.y);
+    const moveStats = statsFor(player), axis = keyboardAxis(player.index), axisLength = Math.hypot(axis.x, axis.y);
     const slowedByField = state.slowFields.some(field => field.owner !== player.index && field.life > 0
       && Math.hypot(field.x - player.x, field.y - player.y) <= field.radius);
     const opponent = state.players[1 - player.index];
@@ -2035,7 +2026,6 @@ function showUpgradePhase(initial = false) {
   const story = document.querySelector('#upgrade-story'), unlocked = initial ? null : state.newlyUnlockedSynergy;
   story.textContent = unlocked ? `${unlocked.name} · ${unlocked.text}` : '';
   story.classList.toggle('hidden', !unlocked);
-  screens.upgrade.classList.remove('local-player-two-view');
   state.upgradeChoices = [null, null]; state.upgradeFocus = [0, 0]; state.upgradePrevious = [null, null];
   state.upgradeOffers = state.players.map((player, index) => {
     const winner = index === state.matchWinner;
@@ -2077,13 +2067,6 @@ function showUpgradePhase(initial = false) {
     }, 420);
   }
 }
-
-function syncUpgradePlayerView() {
-  const phonePortrait = window.matchMedia('(max-width:700px) and (orientation:portrait) and (pointer:coarse)').matches;
-  const redPlayerTurn = state.mode === 'pvp' && state.upgradeChoices[0] && !state.upgradeChoices[1];
-  screens.upgrade.classList.toggle('local-player-two-view', phonePortrait && redPlayerTurn);
-}
-window.addEventListener('resize', syncUpgradePlayerView, { passive: true });
 
 function resetPointLabel(count) { return count % 10 === 1 && count % 100 !== 11 ? 'очко' : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? 'очка' : 'очков'; }
 
@@ -2272,7 +2255,6 @@ function chooseUpgrade(playerIndex, cardId) {
   setRelicRank(player, card.id, startBonus ? 3 : Math.min(card.maxLevel || 3, (player.cards[card.id] || 0) + 1 + satelliteBonus));
   if (state.initialUpgradePhase) player.startUpgradeBonusUsed = true;
   state.upgradeChoices[playerIndex] = cardId;
-  syncUpgradePlayerView();
   const side = playerIndex ? 'two' : 'one', root = document.querySelector(`#card-offers-${side}`);
   if (playerIndex === 1) document.querySelector('#upgrade-side-two').classList.remove('ai-thinking');
   document.querySelector(`#upgrade-role-${side}`).textContent = '';
@@ -3140,23 +3122,10 @@ function shuffle(items) {
   return shuffled;
 }
 
-function battleRotated() { return document.querySelector('#battle').classList.contains('local-player-two-view') && window.matchMedia('(max-width:700px) and (orientation: portrait) and (pointer: coarse)').matches; }
-function stickValue(stick, event) {
-  const rect = stick.getBoundingClientRect(), player = Number(stick.dataset.player), centerX = rect.left + rect.width / 2, centerY = rect.top + rect.height / 2, radius = rect.width * .36;
-  let x = Math.max(-1, Math.min(1, (event.clientX - centerX) / radius)), y = Math.max(-1, Math.min(1, (event.clientY - centerY) / radius));
-  if (battleRotated()) { x *= -1; y *= -1; }
-  const length = Math.hypot(x, y); if (length > 1) { x /= length; y /= length; }
-  state.mobileMoveAxis[player] = { x, y };
-  stick.querySelector('.stick-knob').style.transform = `translate(calc(-50% + ${x * radius}px),calc(-50% + ${y * radius}px))`;
+function eventPoint(event) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: (event.clientX - rect.left) / rect.width * W, y: (event.clientY - rect.top) / rect.height * H };
 }
-touchControls.querySelectorAll('.virtual-stick').forEach(stick => {
-  const player = Number(stick.dataset.player);
-  stick.addEventListener('pointerdown', event => { if (!state.running) return; event.preventDefault(); stick.setPointerCapture(event.pointerId); state.stickPointers[player] = event.pointerId; stickValue(stick, event); });
-  stick.addEventListener('pointermove', event => { if (state.stickPointers[player] === event.pointerId) stickValue(stick, event); });
-  const reset = event => { if (state.stickPointers[player] !== event.pointerId) return; state.stickPointers[player] = null; state.mobileMoveAxis[player] = { x: 0, y: 0 }; stick.querySelector('.stick-knob').style.transform = ''; };
-  stick.addEventListener('pointerup', reset); stick.addEventListener('pointercancel', reset); stick.addEventListener('lostpointercapture', reset);
-});
-function eventPoint(event) { const rect = canvas.getBoundingClientRect(); let x = (event.clientX - rect.left) / rect.width * W, y = (event.clientY - rect.top) / rect.height * H; if (battleRotated()) { x = W - x; y = H - y; } return { x, y }; }
 canvas.addEventListener('pointerdown', event => {
   if (!state.running) return;
   const point = eventPoint(event), owner = state.mode === 'pvp' ? (point.y < MID ? 1 : 0) : 0;
@@ -3287,9 +3256,6 @@ function openExitConfirm(event) {
   exitConfirmOpener = event.currentTarget;
   exitWasRunning = state.running;
   state.gestures.clear();
-  state.stickPointers.fill(null);
-  state.mobileMoveAxis = [{ x: 0, y: 0 }, { x: 0, y: 0 }];
-  touchControls.querySelectorAll('.stick-knob').forEach(knob => { knob.style.transform = ''; });
   state.running = false;
   state.keys.clear();
   exitConfirm.classList.remove('hidden');

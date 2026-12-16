@@ -65,7 +65,7 @@
 .curtain h2.defeated-blue{color:#fff;background:#367f94;box-shadow:0 0 0 10px #367f9435}
 .curtain .overline{color:#d3a145}.curtain button{background:#bd533d;border-color:#bd533d}
 .round-intro{position:absolute;z-index:3;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#10191be8;animation:intro-fade 1.8s ease both;text-align:center}
-.round-intro span{font:400 .58rem GreengothWide,sans-serif;letter-spacing:.25em;color:#d9b568;margin-bottom:13px}
+.round-intro strong .round-title-word,.round-intro strong .round-title-word>span{margin:0;letter-spacing:inherit;color:inherit}
 .round-intro strong{display:block;width:100%;max-width:100%;padding:.2em .16em .25em;background:#e6e3d8;color:#111817;font:400 clamp(1.55rem,5.4vw,3.65rem)/.98 Holodilnik,GreengothWide,sans-serif;text-transform:uppercase;box-shadow:0 7px 0 #bd533d;text-wrap:balance;overflow-wrap:normal}
 @keyframes intro-fade{0%{opacity:0;transform:scale(1.025)}5%{opacity:1;transform:scale(1)}88%{opacity:1}100%{opacity:0}}
 .round-aim{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:34px;animation:aim-cue-in .36s cubic-bezier(.2,.8,.2,1) .18s both}
@@ -411,11 +411,7 @@ body:after{background-image:radial-gradient(ellipse 35vw 68vh at 50% 50%,transpa
 @media(max-width:700px){#ending.victory .career-summary{grid-template-columns:minmax(130px,.72fr) minmax(0,1.5fr);gap:14px}}
 @media(max-width:560px){.ending-screen h2{max-width:18ch;font-size:clamp(2.35rem,10vw,3.35rem);line-height:1;overflow-wrap:normal}#ending.victory .career-summary{grid-template-columns:1fr;gap:12px;margin:13px 0 18px}.career-xp-level{font-size:.48rem}.career-xp-level b{font-size:.6rem}.career-xp-progress{font-size:.48rem}.unlock-chip b{font-size:.54rem}}
 @media(prefers-reduced-motion:reduce){.career-xp-level b.level-up,.unlock-chip{animation:none}}
-@media(max-width:700px) and (orientation:portrait) and (pointer:coarse){
-  #skins.player-two-view,#battle.local-player-two-view{transform:rotate(180deg)}
-  #skins.player-two-view{transition:transform .35s ease}
-  #battle.local-player-two-view{transition:transform .35s ease}
-}
+
 @media(prefers-reduced-motion:reduce){.relic-card small.new-relic,.relic-card small.new-relic:after{animation:none}}
 .career-progress{width:min(100%,500px);margin-top:clamp(22px,4vh,34px);color:#59625e;font:400 .58rem GreengothWide,Georgia,serif;letter-spacing:.1em;text-transform:uppercase}
 .career-progress-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:7px}
@@ -442,18 +438,6 @@ body:after{background-image:radial-gradient(ellipse 35vw 68vh at 50% 50%,transpa
 /* Planet Pong controls */
 .arena-wrap{position:relative;overflow:hidden;touch-action:none}
 #arena{touch-action:none}
-.touch-controls{position:absolute;z-index:3;inset:0;pointer-events:none;touch-action:none}
-.touch-controls.hidden{display:none}
-.virtual-stick{position:absolute;width:88px;height:88px;pointer-events:auto;touch-action:none;opacity:.42;transition:opacity .18s ease}
-.virtual-stick:active{opacity:.78}
-.virtual-stick[data-player="0"]{left:12px;bottom:12px;--stick-color:#69caff}
-.virtual-stick[data-player="1"]{right:12px;top:12px;--stick-color:#ff7770}
-.stick-ring{position:absolute;inset:7px;border:1px solid color-mix(in srgb,var(--stick-color),transparent 45%);border-radius:50%;background:color-mix(in srgb,var(--stick-color),transparent 94%);box-shadow:inset 0 0 14px color-mix(in srgb,var(--stick-color),transparent 85%)}
-.stick-ring:before,.stick-ring:after{content:"";position:absolute;left:50%;top:50%;background:color-mix(in srgb,var(--stick-color),transparent 55%)}
-.stick-ring:before{width:68%;height:1px;transform:translate(-50%,-50%)}
-.stick-ring:after{width:1px;height:68%;transform:translate(-50%,-50%)}
-.stick-knob{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);border:1px solid var(--stick-color);border-radius:50%;background:color-mix(in srgb,var(--stick-color),transparent 78%);box-shadow:0 0 10px color-mix(in srgb,var(--stick-color),transparent 55%);transition:transform .045s linear}
-@media(max-width:560px){.virtual-stick{width:76px;height:76px}.virtual-stick[data-player="0"]{left:8px;bottom:8px}.virtual-stick[data-player="1"]{right:8px;top:8px}}
 
 /* Planetary discoveries archive */
 .roster-screen{width:min(100%,1080px);height:min(900px,calc(100svh - 24px));min-height:500px;display:flex;flex-direction:column;overflow:hidden;padding:clamp(18px,4vw,42px);background:#dedbd2;color:#111918}
@@ -1734,10 +1718,7 @@ body:after{opacity:.24;animation:none}
 }
 @media(prefers-reduced-motion:reduce){.universe-key-dialog .universe-key-card #universe-key-apply,.universe-key-dialog .universe-key-card #universe-key-apply:after{transition:none}}
 
-/* On a phone, pass the upgrade draft to the red player in their upright orientation. */
-@media(max-width:700px) and (orientation:portrait) and (pointer:coarse){
-  #upgrade.local-player-two-view{transform:rotate(180deg);transition:transform .3s ease}
-}
+
 
 /* Keep compact upgrade copy and result typography inside narrow phone viewports. */
 @media(max-width:560px){
@@ -1809,7 +1790,6 @@ body:after{opacity:.24;animation:none}
   #battle{width:min(100%,1080px,calc((100svh - 82px)*19/18));height:auto;min-height:0;gap:8px}
   #battle .arena-wrap{width:100%;height:auto;aspect-ratio:19/18;min-height:0;flex:none;container-type:inline-size}
   #round-intro strong{font-size:min(6.6cqw,3.8rem)}
-  #round-intro strong .round-title-word,#round-intro strong .round-title-word>span{margin:0;letter-spacing:inherit;color:inherit}
   #menu .title-art{width:min(58vw,85svh,790px);right:-5%;top:3%}
   #menu .mode-picks,#menu .career-progress{width:min(47vw,500px)}
   #menu .opening-lore{max-width:46vw}
@@ -1914,3 +1894,39 @@ body:after{opacity:.24;animation:none}
 .discovery-note summary { margin-inline: auto; }
 :is(.planet-note, .discovery-note) summary::marker { color: #e1c47b; }
 :is(.planet-note, .discovery-note) summary:focus-visible { outline: 1px solid #e1c47b; }
+
+/* The quote occupies the lower half without moving the round title. */
+#round-intro:not(.hidden) {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto minmax(0, 1fr) / minmax(0, 1fr);
+  justify-items: center;
+}
+#round-intro strong { grid-row: 2; }
+#round-intro .entity-quote { grid-row: 3; align-self: start; }
+
+@media (pointer: coarse), (max-width: 560px) {
+  .app:has(#battle:not(.hidden)), .app:has(#upgrade:not(.hidden)) {
+    padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right))
+             max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+    --play-height: calc(100dvh - max(4px, env(safe-area-inset-top)) - max(4px, env(safe-area-inset-bottom)));
+    min-height: 100dvh;
+  }
+  #battle { gap: 4px; height: auto; min-height: 0; }
+  #battle .battle-head { height: 40px; flex: none; }
+  #arena-wrap { container-type: inline-size; height: auto; min-height: 0; flex: none; }
+  #round-intro strong { width: 100%; padding: .25em .12em; font-size: min(6.5cqw, 2.8rem); }
+  #upgrade.upgrade-screen { height: var(--play-height); }
+}
+@media (orientation: portrait) and (pointer: coarse), (orientation: portrait) and (max-width: 560px) {
+  #battle { width: min(100%, calc((var(--play-height) - 46px) * 640 / 900)); }
+  #arena-wrap { width: 100%; aspect-ratio: 640/900; }
+}
+@media (orientation: landscape) and (pointer: coarse), (orientation: landscape) and (max-width: 560px) {
+  #battle { width: min(100%, calc((var(--play-height) - 46px) * 19 / 18)); }
+  #arena-wrap { width: 100%; aspect-ratio: 19/18; }
+}
+@media (pointer: coarse), (max-width: 560px) {
+  #round-intro strong { animation: none; }
+  #round-intro strong .round-title-word > span { transform: none !important; }
+  #upgrade.upgrade-screen { min-height: 0; }
+}
