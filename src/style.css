@@ -2007,3 +2007,9 @@ body:after{opacity:.24;animation:none}
   #menu h1 .logo-letter, #skins .skin-title h2, #ending h2,
   #upgrade .relic-card, .exit-confirm .exit-card { animation: none; opacity: 1; }
 }
+
+#match-points {
+  color: inherit;
+  font: 400 clamp(.68rem, 1.2vw, .9rem)/1.15 GreengothWide, Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}

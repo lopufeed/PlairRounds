@@ -144,14 +144,14 @@ function relicDescription(card, rank) {
 const MAX_PLAYER_LEVEL = 15;
 const XP_PER_LEVEL = 160;
 const aiDifficulties = [
-  { name: 'СТРАННИК', style: 'wander', reaction: 1.65, prediction: .68, error: .13 },
-  { name: 'ЗВЁЗДНЫЙ СТРАЖ', style: 'watch', reaction: 2.6, prediction: .84, error: .085 },
-  { name: 'КАРАТЕЛЬ МИРОВ', style: 'hunt', reaction: 4.5, prediction: 1, error: .027 },
-  { name: 'СИНГУЛЯРНОСТЬ', style: 'fold', reaction: 5.4, prediction: 1.12, error: .018 }
+  { name: 'СТРАННИК', style: 'wander', roundPoints: 50, reaction: 1.65, prediction: .68, error: .13 },
+  { name: 'ЗВЁЗДНЫЙ СТРАЖ', style: 'watch', roundPoints: 75, reaction: 2.6, prediction: .84, error: .085 },
+  { name: 'КАРАТЕЛЬ МИРОВ', style: 'hunt', roundPoints: 125, reaction: 4.5, prediction: 1, error: .027 },
+  { name: 'СИНГУЛЯРНОСТЬ', style: 'fold', roundPoints: 200, reaction: 5.4, prediction: 1.12, error: .018 }
 ];
 // The original four opponents alone define the save-key rank and END.
 const echoIndex = aiDifficulties.length;
-const opponents = [...aiDifficulties, { name: 'ЭХО', style: 'echo', reaction: 5.8, prediction: 1, error: .016 }];
+const opponents = [...aiDifficulties, { name: 'ЭХО', style: 'echo', roundPoints: 300, reaction: 5.8, prediction: 1, error: .016 }];
 const isEchoMatch = () => state.mode === 'ai' && state.aiDifficulty === echoIndex && !state.zooMode;
 const aiDifficultyContactNames = ['СО СТРАННИКОМ', 'СО ЗВЁЗДНЫМ СТРАЖЕМ', 'С КАРАТЕЛЕМ МИРОВ', 'С СИНГУЛЯРНОСТЬЮ', 'С ЭХОМ'];
 const aiDifficultyContactLabel = index => `<span>УСТАНОВИТЬ КОНТАКТ</span> <strong>${aiDifficultyContactNames[index]}</strong>`;
@@ -731,7 +731,8 @@ function renderSkinPicker() {
     const contacts = echoOpen ? opponents : aiDifficulties;
     difficultyPicker.innerHTML = `<div class="ai-difficulty-heading"><span class="ai-difficulty-label">${aiDifficultyContactLabel(state.aiDifficulty)}</span></div><div class="ai-difficulty-options">${contacts.map((difficulty, index) => {
       const available = index <= unlocked;
-      return `<button type="button" class="ai-difficulty-option ${state.aiDifficulty === index ? 'active' : ''}" data-tier="${index}" data-difficulty="${index}" ${available ? '' : 'disabled'} aria-pressed="${state.aiDifficulty === index}" aria-label="${difficulty.name}${available ? '' : ', откроется после победы на предыдущей сложности'}" title="${available ? difficulty.name : 'Откроется после победы на предыдущей сложности'}"><span class="constellation-mark">${constellations[index]}</span></button>`;
+      const hint = available ? `${difficulty.name}, ${difficulty.roundPoints} очков за раунд` : 'Откроется после победы на предыдущей сложности';
+      return `<button type="button" class="ai-difficulty-option ${state.aiDifficulty === index ? 'active' : ''}" data-tier="${index}" data-difficulty="${index}" ${available ? '' : 'disabled'} aria-pressed="${state.aiDifficulty === index}" aria-label="${hint}" title="${hint}"><span class="constellation-mark">${constellations[index]}</span></button>`;
     }).join('')}</div>`;
     difficultyPicker.querySelectorAll('[data-difficulty]:not(:disabled)').forEach(button => button.addEventListener('click', () => {
       state.aiDifficulty = Number(button.dataset.difficulty); sound('select', 1);
@@ -2303,11 +2304,17 @@ function scheduleUpgradeStart() {
   }, 300);
 }
 
-function submitPlairScore(reason) {
-  if (reason !== 'match' || state.mode !== 'ai' || state.zooMode ||
-      !state.campaignWins.includes(5) || !Number.isFinite(state.sessionXp)) return;
+function showMatchScore(reason, firstResult) {
+  const label = document.querySelector('#match-points');
+  const rate = opponents[state.aiDifficulty]?.roundPoints;
+  const points = state.sessionRoundWins * rate;
+  const ranked = reason === 'match' && state.mode === 'ai' && !state.zooMode &&
+    state.campaignWins.includes(5) && Number.isFinite(points);
+  label.hidden = !ranked;
+  label.textContent = ranked ? `${points} очков` : '';
+  if (!ranked || !firstResult) return;
   try {
-    if (typeof window.PLAIR?.score === 'function') window.PLAIR.score(state.sessionXp);
+    if (typeof window.PLAIR?.score === 'function') window.PLAIR.score(points);
   } catch (error) {
     console.warn('PLAIR score unavailable', error);
   }
@@ -2355,7 +2362,7 @@ function showEnding(winner, reason = 'match') {
     : firstEntityVictory ? entityLore[state.aiDifficulty].finding : '';
   story.classList.toggle('hidden', !story.textContent);
   switchScreen('ending');
-  if (firstResult) submitPlairScore(reason);
+  showMatchScore(reason, firstResult);
 }
 
 function resizeCanvas() {
