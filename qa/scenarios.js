@@ -13,10 +13,12 @@ if(qaMode==='audio'){
  audio=new OfflineAudioContext(1,48000,48000);audio.resume=async()=>{};sfxOutput=null;fn();
  return meter((await audio.startRendering()).getChannelData(0));
  };
- const musicData=await (await fetch(music.src)).arrayBuffer();
- const track=await new OfflineAudioContext(1,1,44100).decodeAudioData(musicData);
- const trackMeter=meter(track.getChannelData(0));
- await report('music peak/rms dB '+JSON.stringify(trackMeter)+' battle '+trackMeter.map(x=>(x+20*Math.log10(MUSIC_LEVELS.battle)).toFixed(1)));
+ for(const [scene, music] of Object.entries(tracks)){
+   const musicData=await (await fetch(music.src)).arrayBuffer();
+   const track=await new OfflineAudioContext(1,1,44100).decodeAudioData(musicData);
+   const trackMeter=meter(track.getChannelData(0));
+   await report(scene+' peak/rms dB '+JSON.stringify(trackMeter)+' mixed '+trackMeter.map(x=>(x+20*Math.log10(MUSIC_LEVELS[scene])).toFixed(1)));
+ }
  const levels={};
  for(const kind of ['planetHit','block','defeat','throw','tick','lastOrbit','signal','upgrade','ballSpawn'])levels[kind]=await offline(()=>sound(kind));
  for(let i=0;i<8;i++)levels['voice'+i]=await offline(()=>sound('component',0,i));

@@ -1888,3 +1888,29 @@ body:after{opacity:.24;animation:none}
 @media(max-height:540px){
   .universe-key-dialog .universe-key-card{max-height:94svh;overflow-y:auto;padding-block:16px}
 }
+
+/* Keep the longer reading in the same footprint, including on keyboard focus. */
+#upgrade .offer-summary { display: none; }
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  #upgrade .relic-card p:has(.offer-summary) { display: grid; }
+  #upgrade .relic-card :is(.offer-summary, .offer-detail) {
+    display: block;
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+  #upgrade .relic-card:not(:hover, :focus-visible) .offer-detail,
+  #upgrade .relic-card:is(:hover, :focus-visible) .offer-summary { visibility: hidden; }
+}
+
+.planet-note, .discovery-note { position: relative; z-index: 1; }
+.planet-note summary, .discovery-note summary {
+  width: fit-content;
+  padding-block: 4px;
+  color: #b1c2bd;
+  font: 400 .65rem/1.2 GreengothWide, Georgia, serif;
+  letter-spacing: .07em;
+}
+.discovery-note { margin-top: auto; }
+.discovery-note summary { margin-inline: auto; }
+:is(.planet-note, .discovery-note) summary::marker { color: #e1c47b; }
+:is(.planet-note, .discovery-note) summary:focus-visible { outline: 1px solid #e1c47b; }

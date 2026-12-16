@@ -12,23 +12,23 @@ const firstRoundHint = document.querySelector('#first-round-hint');
 const touchControls = document.querySelector('#touch-controls');
 const screens = Object.fromEntries(['menu', 'skins', 'battle', 'upgrade', 'ending', 'roster', 'zoo'].map(id => [id, document.getElementById(id)]));
 const ballSkins = [
-  { name: 'Архэ', redName: 'Хаос', idea: 'ИСТОК МАТЕРИИ', redIdea: 'БЕЗОБРАЗНОЕ НАЧАЛО', bonus: 'swift', bonusText: 'Планета перемещается по полю на 25% быстрее', detail: '#d8d5c9', mark: 'crater' },
-  { name: 'Апейрон', redName: 'Эреб', idea: 'БЕСКРАЙНИЙ МИР', redIdea: 'ПЕРВОЗДАННАЯ ТЬМА', bonus: 'extraLife', bonusText: 'Начинает партию с четырьмя защитными секциями', detail: '#dff8ff', mark: 'facet' },
-  { name: 'Эйдос', redName: 'Морфе', idea: 'ЧИСТАЯ ФОРМА', redIdea: 'ОБРАЗ МИРА', bonus: 'firstRelic', bonusText: 'Первое улучшение сразу получает 3-й уровень', detail: '#f7f4e8', mark: 'stripe' },
-  { name: 'Фюсис', redName: 'Гея', idea: 'СИЛА РОСТА', redIdea: 'ЖИВАЯ ЗЕМЛЯ', bonus: 'sourceChance', bonusText: 'Повышает шанс появления точки создания астероида на 25%', detail: '#d3ecd8', mark: 'leaf' },
-  { name: 'Гелиос', redName: 'Фаэтон', idea: 'СОЛНЕЧНЫЙ ПОРЯДОК', redIdea: 'ПАДАЮЩИЙ ОГОНЬ', bonus: 'fastMoon', bonusText: 'Точки создания астероидов заряжаются в два раза быстрее', detail: '#f7f4e8', mark: 'spot' },
-  { name: 'Селена', redName: 'Геката', idea: 'ЛУННЫЙ ЦИКЛ', redIdea: 'ТАЙНА НОЧИ', bonus: 'deflectMoon', bonusText: 'Каждые 8 отбиваний создают неразрушаемую луну', detail: '#edebf8', mark: 'spots' },
-  { name: 'Кайрос', redName: 'Хронос', idea: 'МИГ ПЕРЕМЕНЫ', redIdea: 'НЕОБРАТИМОЕ ВРЕМЯ', bonus: 'asteroid', bonusText: 'Начинает раунд с двумя лунами-перехватчиками', detail: '#f7f4e8', mark: 'comet' },
-  { name: 'Логос', redName: 'Ананке', idea: 'ПУЛЬС КОСМОСА', redIdea: 'НЕИЗБЕЖНЫЙ ПОРЯДОК', bonus: 'ricochet', bonusText: 'Астероиды ускоряются после отскока от стены', detail: '#efd9ff', mark: 'pulse' }
+  { name: 'Архэ', redName: 'Хаос', idea: 'ИСТОК МАТЕРИИ', redIdea: 'БЕЗОБРАЗНОЕ НАЧАЛО', bonus: 'swift', bonusText: 'Скорость планеты +25%', detail: '#d8d5c9', mark: 'crater' },
+  { name: 'Апейрон', redName: 'Эреб', idea: 'БЕСКРАЙНИЙ МИР', redIdea: 'ПЕРВОЗДАННАЯ ТЬМА', bonus: 'extraLife', bonusText: 'Четыре пластины на старте', detail: '#dff8ff', mark: 'facet' },
+  { name: 'Эйдос', redName: 'Морфе', idea: 'ЧИСТАЯ ФОРМА', redIdea: 'ОБРАЗ МИРА', bonus: 'firstRelic', bonusText: 'Первая карта сразу третьего ранга', detail: '#f7f4e8', mark: 'stripe' },
+  { name: 'Фюсис', redName: 'Гея', idea: 'СИЛА РОСТА', redIdea: 'ЖИВАЯ ЗЕМЛЯ', bonus: 'sourceChance', bonusText: 'Шанс появления источника +25%', detail: '#d3ecd8', mark: 'leaf' },
+  { name: 'Гелиос', redName: 'Фаэтон', idea: 'СОЛНЕЧНЫЙ ПОРЯДОК', redIdea: 'ПАДАЮЩИЙ ОГОНЬ', bonus: 'fastMoon', bonusText: 'Источники заряжаются вдвое быстрее', detail: '#f7f4e8', mark: 'spot' },
+  { name: 'Селена', redName: 'Геката', idea: 'ЛУННЫЙ ЦИКЛ', redIdea: 'ТАЙНА НОЧИ', bonus: 'deflectMoon', bonusText: 'За 8 отбиваний даётся вечная луна', detail: '#edebf8', mark: 'spots' },
+  { name: 'Кайрос', redName: 'Хронос', idea: 'МИГ ПЕРЕМЕНЫ', redIdea: 'НЕОБРАТИМОЕ ВРЕМЯ', bonus: 'asteroid', bonusText: 'Две луны на старте', detail: '#f7f4e8', mark: 'comet' },
+  { name: 'Логос', redName: 'Ананке', idea: 'ПУЛЬС КОСМОСА', redIdea: 'НЕИЗБЕЖНЫЙ ПОРЯДОК', bonus: 'ricochet', bonusText: 'Отскок от стены ускоряет астероид', detail: '#efd9ff', mark: 'pulse' }
 ];
 
 const BASE_MOVE_SPEED = 500;
 const LIGHT_ORBIT_SPEED_RATE = .15;
 const relics = [
-  { id: 'swiftmove', branch: 'control', name: 'Боковая тяга', text: 'Планета быстрее движется влево и вправо', stat: 'moveSpeedX', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
-  { id: 'verticaldrive', branch: 'control', name: 'Осевая тяга', text: 'Планета быстрее движется вверх и вниз', stat: 'moveSpeedY', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
-  { id: 'smallbody', branch: 'control', name: 'Лёгкая орбита', text: 'Уменьшает планету и увеличивает её общую скорость', stat: 'smallBody', value: 1, maxLevel: 2 },
-  { id: 'chargerate', branch: 'control', name: 'Упругий удар', text: 'Астероид после отбивания летит быстрее на 20%', stat: 'impact', value: .2, maxLevel: 3 },
+  { id: 'swiftmove', branch: 'control', name: 'Боковая тяга', text: 'Быстрее влево и вправо', stat: 'moveSpeedX', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
+  { id: 'verticaldrive', branch: 'control', name: 'Осевая тяга', text: 'Быстрее вверх и вниз', stat: 'moveSpeedY', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
+  { id: 'smallbody', branch: 'control', name: 'Лёгкая орбита', text: 'Планета меньше и быстрее', stat: 'smallBody', value: 1, maxLevel: 2 },
+  { id: 'chargerate', branch: 'control', name: 'Упругий удар', text: 'После отбивания скорость растёт на 20%', stat: 'impact', value: .2, maxLevel: 3 },
   { id: 'resonance', branch: 'control', name: 'Рост планеты', text: 'Немного увеличивает планету', stat: 'planetSize', value: 3, maxLevel: 3 },
   { id: 'massivebody', branch: 'control', name: 'Красный гигант', text: 'Сильно увеличивает планету, но замедляет её', stat: 'planetSize', value: 10, maxLevel: 2, penalty: { stat: 'moveSpeed', value: -BASE_MOVE_SPEED * .15 } },
   { id: 'satellite', branch: 'control', name: 'Луна-хранитель', text: 'Добавляет луну, которая перехватывает астероиды', stat: 'satellites', value: 1, maxLevel: 2 },
@@ -40,16 +40,16 @@ const relics = [
   { id: 'kineticdrive', branch: 'attack', name: 'Стартовый импульс', text: 'Астероиды быстрее вылетают при запуске', stat: 'launchRate', value: .05, maxLevel: 3 },
   { id: 'ricochet', branch: 'attack', name: 'Закон отражения', text: 'Каждый отскок от стен ускоряет астероид', stat: 'bounce', value: 2, maxLevel: 3 },
   { id: 'midgrowth', branch: 'attack', name: 'Сгорание', text: 'Астероид постепенно уменьшается в полёте', stat: 'midGrowth', value: .25, maxLevel: 2 },
-  { id: 'comet', branch: 'effects', name: 'Хвост кометы', text: 'На чужой стороне астероид оставляет замедляющий след', stat: 'cometTrail', value: 1, maxLevel: 3 },
+  { id: 'comet', branch: 'effects', name: 'Хвост кометы', text: 'След астероида замедляет соперника', stat: 'cometTrail', value: 1, maxLevel: 3 },
   { id: 'coldfront', branch: 'effects', name: 'Гравитационный конус', text: 'Конус перед планетой замедляет соперника', stat: 'chillAura', value: 1, maxLevel: 3 },
   { id: 'clashblast', branch: 'effects', name: 'Сверхновая', text: 'При столкновении астероидов взрыв замедляет планеты', stat: 'clashBlast', value: 1, maxLevel: 3 },
   { id: 'rearplates', branch: 'defense', name: 'Широкие пластины', text: 'Защитные пластины становятся длиннее', stat: 'barrierWidth', value: 20, maxLevel: 3 },
   { id: 'cornerguards', branch: 'defense', name: 'Краевая защита', text: 'Ставит два неразрушимых уголка по краям защиты', stat: 'cornerGuards', value: 1, maxLevel: 3 },
   { id: 'platelayers', branch: 'defense', name: 'Слоистый заслон', text: 'Даёт пластинам второй слой, но сужает их и замедляет восстановление', stat: 'plateLayers', value: 1, maxLevel: 2 },
   { id: 'ironcore', branch: 'defense', name: 'Отражатель', text: 'Пластины ускоряют отбитый астероид', stat: 'reflect', value: 1, maxLevel: 3 },
-  { id: 'lastlight', branch: 'defense', name: 'Последний свет', text: 'Чем меньше пластин, тем сильнее твоё отражение астероида', stat: 'lastLight', value: .25, maxLevel: 3 },
+  { id: 'lastlight', branch: 'defense', name: 'Последний свет', text: 'Чем меньше пластин, тем сильнее отскок', stat: 'lastLight', value: .25, maxLevel: 3 },
   { id: 'shieldslow', branch: 'defense', name: 'Тормозящий заслон', text: 'Защитная пластина замедляет отбитый астероид', stat: 'shieldSlow', value: .15, maxLevel: 3 },
-  { id: 'wallcounter', branch: 'attack', name: 'Обратная связь', text: 'Попадание в заслон соперника восстанавливает слой твоей защиты', stat: 'wallCounter', value: 1, maxLevel: 3 },
+  { id: 'wallcounter', branch: 'attack', name: 'Обратная связь', text: 'Удар по чужому щиту чинит слой твоего', stat: 'wallCounter', value: 1, maxLevel: 3 },
   { id: 'sourcerepair', branch: 'defense', name: 'Живой заслон', text: 'Создание астероида восстанавливает слой защиты', stat: 'sourceRepair', value: 1, maxLevel: 3 },
   { id: 'blockpoints', branch: 'defense', name: 'Узлы перехвата', text: 'Подлети к узлу, чтобы зарядить защитный блок', stat: 'blockNodeChance', value: .2, maxLevel: 3 },
   { id: 'blocksize', branch: 'defense', name: 'Широкий перехват', text: 'Защитные блоки становятся шире', stat: 'blockNodeSize', value: 1, maxLevel: 3, requires: 'blockpoints' },
@@ -59,7 +59,7 @@ const relics = [
   { id: 'deflectsource', branch: 'spawn', name: 'Эхо отбивания', text: 'Каждые 6 отбиваний дают один источник астероида', stat: 'deflectSource', value: 1, maxLevel: 3 },
   { id: 'nodeslots', branch: 'spawn', name: 'Второе зажигание', text: 'Источник остаётся после запуска с шансом 25%', stat: 'persistentSourceChance', value: .25, maxLevel: 3, requires: 'nodeexpansion' },
   { id: 'nodecharge', branch: 'spawn', name: 'Быстрый отклик', text: 'Рядом с планетой источник заряжается быстрее', stat: 'nodeCharge', value: .22, maxLevel: 3 },
-  { id: 'fastplanet', branch: 'spawn', name: 'Разгон источника', text: 'Увеличивает начальную скорость астероидов из источников', stat: 'nodeShotRate', value: .15, maxLevel: 3 }
+  { id: 'fastplanet', branch: 'spawn', name: 'Разгон источника', text: 'Астероиды из источников вылетают быстрее', stat: 'nodeShotRate', value: .15, maxLevel: 3 }
 ];
 const relicBranches = [
   { id: 'attack', name: 'АТАКА' }, { id: 'effects', name: 'ЭФФЕКТЫ' },
@@ -68,41 +68,41 @@ const relicBranches = [
 ];
 const relicById = new Map(relics.map(card => [card.id, card]));
 const relicUpgradeTexts = {
-  swiftmove: (rank, card) => `Скорость влево и вправо +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
-  verticaldrive: (rank, card) => `Скорость вверх и вниз +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
-  smallbody: rank => `Планета меньше и быстрее на ${asPercent(rank * LIGHT_ORBIT_SPEED_RATE)}`,
-  chargerate: rank => `Скорость после отбивания +${rank * 20}%`,
+  swiftmove: (rank, card) => `По горизонтали +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
+  verticaldrive: (rank, card) => `По вертикали +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
+  smallbody: rank => `Планета меньше, скорость +${asPercent(rank * LIGHT_ORBIT_SPEED_RATE)}`,
+  chargerate: rank => `Скорость отскока +${rank * 20}%`,
   resonance: rank => `Планета крупнее на ${fivePercent(rank * 3 / 19)}`,
-  massivebody: (rank, card) => `Планета крупнее, базовая скорость −${asPercent(-rank * card.penalty.value / BASE_MOVE_SPEED)}`,
+  massivebody: (rank, card) => `Планета крупнее, скорость −${asPercent(-rank * card.penalty.value / BASE_MOVE_SPEED)}`,
   satellite: rank => `Луны для перехвата +${rank}`,
   moonmass: rank => `Луны крупнее на ${fivePercent(rank * 2 / 6)}`,
-  moonreturn: rank => `Луны быстрее восстанавливаются после разрушения: ${formatRelicNumber(lunarRecoveryTime(rank))} с`,
-  twinmoon: rank => `Вращение лун +${rank * 30}%. Каждая выдержит ${1 + Math.min(2, rank)} удара`,
-  orbitglass: rank => `Луны дальше от планеты на ${fivePercent(rank * 12 / 54)}. Сильнее тянутся к астероидам`,
-  bigshot: rank => `Размер астероида увеличен на ${fivePercent(rank * 5 / 18)}`,
+  moonreturn: rank => `Луна вернётся через ${formatRelicNumber(lunarRecoveryTime(rank))} с`,
+  twinmoon: rank => `Вращение +${rank * 30}%. Луна держит ${1 + Math.min(2, rank)} удара`,
+  orbitglass: rank => `Радиус орбиты +${fivePercent(rank * 12 / 54)}. Луны тянутся к астероидам`,
+  bigshot: rank => `Размер астероида +${fivePercent(rank * 5 / 18)}`,
   kineticdrive: (rank, card) => `Скорость при запуске +${asPercent(rank * card.value)}`,
-  ricochet: rank => `Бонус за отскок от стены +${Math.round(ricochetRate(rank * 2) * 100)}% к скорости`,
-  midgrowth: () => 'Чем дальше летит астероид, тем он меньше',
+  ricochet: rank => `Отскок от стены +${Math.round(ricochetRate(rank * 2) * 100)}% к скорости`,
+  midgrowth: () => 'Астероид уменьшается в полёте',
   comet: rank => `Замедляющий след шире и держится ${formatRelicNumber(cometFieldDuration(rank))} с`,
-  coldfront: rank => `В конусе перед тобой соперник замедляется на ${formatRelicNumber(100 * (1 - chillSpeedMultiplier(rank)))}%`,
-  clashblast: rank => `Радиус взрыва при столкновении больше на ${fivePercent(Math.min(3, rank) * 12 / 62)}`,
+  coldfront: rank => `В конусе соперник медленнее на ${formatRelicNumber(100 * (1 - chillSpeedMultiplier(rank)))}%`,
+  clashblast: rank => `Радиус взрыва +${fivePercent(Math.min(3, rank) * 12 / 62)}`,
   rearplates: (rank, card) => `Пластины длиннее на ${fivePercent(Math.min(100, rank * card.value) / 120)}`,
-  cornerguards: rank => `Уголки защиты крупнее на ${fivePercent(Math.min(3, rank) * 11 / 18)}`,
+  cornerguards: rank => `Размер уголков +${fivePercent(Math.min(3, rank) * 11 / 18)}`,
   platelayers: rank => `Слоёв: ${1 + Math.min(2, rank)}. Длина −${layerWidthPenalty(rank) * 100}%, восстановление +${formatRelicNumber(layerRecoveryPenalty(rank))} с`,
-  ironcore: rank => `При отскоке от пластины скорость вперёд +${Math.round(plateReflectRate(rank) * 100)}%`,
+  ironcore: rank => `Отскок от пластины +${Math.round(plateReflectRate(rank) * 100)}%`,
   lastlight: (rank, card) => `Чем меньше пластин, тем быстрее отскок. До +${asPercent(rank * card.value)}`,
-  shieldslow: (rank, card) => `Пластины снижают скорость отбитого астероида на ${Math.round(Math.min(.5, rank * card.value) * 100)}%`,
-  wallcounter: rank => `Удар по чужой защите чинит ${rank === 1 ? "один слой" : rank + " слоя"} твоей`,
-  sourcerepair: rank => `Создание астероида восстанавливает ${Math.min(3, rank)} слой${rank === 1 ? '' : 'а'} защиты`,
-  blockpoints: (rank, card) => `Генераторы защиты: ${Math.round(Math.min(.75, rank * card.value) * 100)}% за попытку`,
-  blocksize: rank => `Точки перехвата крупнее на ${fivePercent(Math.min(3, rank) * 8 / 34)}`,
-  guardtrail: rank => `След шире и держится ${formatRelicNumber(guardTrailLifetime(rank))} с. Гаснет после отбивания`,
-  deflectgrowth: (rank, card) => `Отбивание временно увеличивает планету на ${fivePercent(Math.min(15, rank * card.value) / 19)}. Эффект складывается`,
-  nodeexpansion: (rank, card) => `Базовый шанс источника растёт до ${formatRelicNumber(sourceChance(rank * card.value, 1) * 100)}%`,
-  deflectsource: rank => `После ${deflectSourceThreshold(rank)} отбиваний появляется источник`,
-  nodeslots: rank => `Источник остаётся после запуска с шансом ${[0, 25, 50, 80][Math.min(3, rank)]}%`,
-  nodecharge: (rank, card) => `Рядом с планетой источник заряжается на ${Math.round(Math.min(.66, rank * card.value) / .55 * 100)}% быстрее`,
-  fastplanet: (rank, card) => `Начальная скорость астероидов из источников +${asPercent(rank * card.value)}`
+  shieldslow: (rank, card) => `Отскок от пластины медленнее на ${Math.round(Math.min(.5, rank * card.value) * 100)}%`,
+  wallcounter: rank => `Удар по чужому щиту чинит ${rank === 1 ? "слой" : rank + " слоя"} твоего`,
+  sourcerepair: rank => `Новый астероид чинит ${Math.min(3, rank)} слой${rank === 1 ? '' : 'а'} защиты`,
+  blockpoints: (rank, card) => `Заряди узел вблизи. Шанс появления ${Math.round(Math.min(.75, rank * card.value) * 100)}%`,
+  blocksize: rank => `Ширина блока +${fivePercent(Math.min(3, rank) * 8 / 34)}`,
+  guardtrail: rank => `След на ${formatRelicNumber(guardTrailLifetime(rank))} с отбивает один удар`,
+  deflectgrowth: (rank, card) => `Каждое отбивание даёт +${fivePercent(Math.min(15, rank * card.value) / 19)} к размеру на миг`,
+  nodeexpansion: (rank, card) => `Шанс источника ${formatRelicNumber(sourceChance(rank * card.value, 1) * 100)}%`,
+  deflectsource: rank => `Источник за ${deflectSourceThreshold(rank)} ${deflectSourceThreshold(rank) === 4 ? "отбивания" : "отбиваний"}`,
+  nodeslots: rank => `Шанс сохранить источник ${[0, 25, 50, 80][Math.min(3, rank)]}%`,
+  nodecharge: (rank, card) => `Зарядка рядом с планетой +${Math.round(Math.min(.66, rank * card.value) / .55 * 100)}%`,
+  fastplanet: (rank, card) => `Скорость вылета из источника +${asPercent(rank * card.value)}`
 };
 
 const formatRelicNumber = value => Number(value.toFixed(2)).toLocaleString('ru-RU');
@@ -126,6 +126,19 @@ const plateDamage = shotSize => Math.max(1, Math.floor(shotSize / 5) + 1);
 
 function sourceChance(bonus, multiplier) { return Math.min(.9, (.084 + bonus) * multiplier) * .5; }
 const percentageRelics = new Set(['swiftmove', 'verticaldrive', 'smallbody', 'massivebody', 'kineticdrive', 'lastlight', 'fastplanet', 'chargerate', 'twinmoon', 'ricochet', 'midgrowth', 'coldfront', 'platelayers', 'ironcore', 'shieldslow', 'blockpoints', 'nodeexpansion', 'nodecharge', 'nodeslots']);
+// Keep exact stats on focus, touch and higher ranks where they drive the choice.
+const offerSummary = {
+  twinmoon: 'Луны быстрее и прочнее',
+  orbitglass: 'Луны тянутся к астероидам',
+  comet: 'След замедляет соперника',
+  coldfront: 'Замедляет соперника перед тобой',
+  clashblast: 'Астероиды взрываются при столкновении',
+  lastlight: 'Меньше пластин, сильнее отскок',
+  wallcounter: 'Удар по чужому щиту чинит твой',
+  blockpoints: 'Подлети к узлу для зарядки блока',
+  guardtrail: 'След планеты отбивает астероиды',
+  deflectgrowth: 'После удара планета на миг растёт'
+};
 function relicDescription(card, rank) {
   return rank > 1 || (rank === 1 && percentageRelics.has(card.id)) ? relicUpgradeTexts[card.id](rank, card) : card.text;
 }
@@ -339,22 +352,22 @@ function makePlayer(index) {
 
 function playerSkinHalves(player) { return player?.skinHalves || [player?.skin ?? 0, null]; }
 const planetSynergies = [
-  { key: '0-1', name: 'УПРУГАЯ ОБОЛОЧКА', text: 'Отбивание быстрее восстанавливает пластины', effect: 'plateOnDeflect' },
+  { key: '0-1', name: 'УПРУГАЯ ОБОЛОЧКА', text: 'Отбивания ускоряют ремонт пластин', effect: 'plateOnDeflect' },
   { key: '0-3', name: 'РАЗРУШИТЕЛЬ ИСТОЧНИКОВ', text: 'Твои астероиды гасят источники соперника', effect: 'destroySources' },
   { key: '0-5', name: 'ЛУННОЕ ЗАТМЕНИЕ', text: 'Удар по чужой луне замедляет соперника', effect: 'moonFlash' },
   { key: '0-7', name: 'ОТРАЖАЮЩИЙ РАЗГОН', text: 'Отражение астероида временно ускоряет планету', effect: 'deflectSpeed' },
   { key: '2-1', name: 'ЗАПАС ПРОЧНОСТИ', text: 'С шансом 30% пластина выдержит последний удар', effect: 'plateReturn' },
-  { key: '2-3', name: 'НАКОПЛЕННЫЙ ИМПУЛЬС', text: 'Источники заряжаются медленнее, но имеют 50% шанс не исчезнуть', effect: 'persistentSources' },
-  { key: '2-5', name: 'ЛУННЫЙ ОБРАЗ', text: 'Все первые улучшения спутников получают +1 уровень', effect: 'satelliteLevel' },
+  { key: '2-3', name: 'НАКОПЛЕННЫЙ ИМПУЛЬС', text: 'Зарядка дольше, шанс сохранить источник 50%', effect: 'persistentSources' },
+  { key: '2-5', name: 'ЛУННЫЙ ОБРАЗ', text: 'Новые карты лун получают +1 ранг', effect: 'satelliteLevel' },
   { key: '2-7', name: 'ЧИСТАЯ ТРАЕКТОРИЯ', text: 'Видны следы астероидов соперника после отскока', effect: 'enemyTrails' },
-  { key: '4-1', name: 'СОЛНЕЧНАЯ БРОНЯ', text: 'Создание астероида восстанавливает защитную пластину', effect: 'sourceRepair' },
+  { key: '4-1', name: 'СОЛНЕЧНАЯ БРОНЯ', text: 'Новый астероид чинит пластину', effect: 'sourceRepair' },
   { key: '4-3', name: 'ЛУННЫЙ ПРИЛИВ', text: 'Луны притягиваются к источникам и ускоряют зарядку', effect: 'moonSources' },
   { key: '4-5', name: 'ЛУННЫЙ АККУМУЛЯТОР', text: 'После перехвата рядом с луной возникает источник', effect: 'moonSource' },
   { key: '4-7', name: 'СВЕТОВОЙ РИКОШЕТ', text: 'Твои астероиды сильнее ускоряются от стен', effect: 'strongRicochet' },
   { key: '6-1', name: 'ДВОЙНОЙ ЗАСЛОН', text: 'Перехват луной восстанавливает пластину', effect: 'moonRepair' },
   { key: '6-3', name: 'ОТВЕТНЫЙ ИМПУЛЬС', text: 'Лунный перехват заряжает ближайший источник', effect: 'moonCharge' },
   { key: '6-5', name: 'СОГЛАСОВАННЫЕ ОРБИТЫ', text: 'Каждая луна на орбите увеличивает планету', effect: 'moonGrowth' },
-  { key: '6-7', name: 'ОРБИТАЛЬНЫЙ РАЗГОН', text: 'Отбивание астероида ускоряет восстановление лун', effect: 'wallMoonRegen' }
+  { key: '6-7', name: 'ОРБИТАЛЬНЫЙ РАЗГОН', text: 'Отбивания ускоряют возврат лун', effect: 'wallMoonRegen' }
 ];
 const synergyByKey = new Map(planetSynergies.map(synergy => [synergy.key, synergy]));
 function planetSynergy(halves) {
@@ -490,7 +503,7 @@ function renderRoster() {
   }).join('');
   const synergyIcons = { plateOnDeflect: ['plates'], destroySources: ['nodeChance'], moonFlash: ['chillAura'], deflectSpeed: ['moveSpeed'], plateReturn: ['wardChance'], persistentSources: ['nodeCharge'], satelliteLevel: ['satellites', 'satellite'], enemyTrails: ['bounce', 'ricochet'], sourceRepair: ['armor'], moonSources: ['orbitSpeed'], moonSource: ['nodeChance'], strongRicochet: ['bounce'], moonRepair: ['plates'], moonCharge: ['chargeRate'], moonGrowth: ['satellites', 'satellite'], wallMoonRegen: ['satelliteRegen'] };
   const synergyMarkup = planetSynergies.map((synergy, index) => career.synergies?.includes(synergy.key)
-    ? `<article class="roster-card is-open synergy-roster-card" style="--discovery-accent:${accents[index % accents.length]}" tabindex="0" aria-label="${synergy.name}. ${synergy.text}"><div class="roster-art"><span class="roster-icon">${relicIcon(...synergyIcons[synergy.effect])}</span></div><div class="roster-card-copy"><h3>${synergy.name}</h3><p>${synergy.text}</p><small class="discovery-lore">${synergyLore[synergy.effect] || ''}</small></div></article>`
+    ? `<article class="roster-card is-open synergy-roster-card" style="--discovery-accent:${accents[index % accents.length]}" tabindex="0" aria-label="${synergy.name}. ${synergy.text}"><div class="roster-art"><span class="roster-icon">${relicIcon(...synergyIcons[synergy.effect])}</span></div><div class="roster-card-copy"><h3>${synergy.name}</h3><p>${synergy.text}</p><details class="discovery-note"><summary>Запись</summary><small class="discovery-lore">${synergyLore[synergy.effect] || ''}</small></details></div></article>`
     : `<article class="roster-card is-locked synergy-roster-card synergy-locked" style="--discovery-accent:${accents[index % accents.length]}" tabindex="0" aria-label="Закрытая синергия. Откроется после победы на этом сочетании"><div class="roster-locked-core">${lockSvg}<small class="roster-status">${ballSkins[Number(synergy.key[0])]?.name} + ${ballSkins[Number(synergy.key[2])]?.name}</small></div></article>`).join('');
   const found = entityLore.map((entry, index) => (career.difficultyWins?.[index] || 0) > 0 ? `<article><h3>${aiDifficulties[index].name}</h3><p>${entry.fragment}</p></article>` : '').join('');
   const signal = radioMessage();
@@ -956,6 +969,10 @@ function scheduleBattleFrame() {
   if (!battleFrame) battleFrame = requestAnimationFrame(loop);
 }
 
+// Simultaneous hits share the longest remaining pause, in milliseconds.
+function hitStop(ms) {
+  state.hitstop = Math.max(state.hitstop, ms / 1000);
+}
 function loop(now) {
   battleFrame = 0;
   if (!state.running) return;
@@ -1094,7 +1111,7 @@ function returnBall(ball, player, contact) {
   contactCue(contact, color, hitFromBehind ? .3 : .19, hitFromBehind ? 'pass' : 'return');
   if (hitFromBehind) burst(ball.x, ball.y, color, 8);
   state.shake = Math.max(state.shake, hitFromBehind ? 3 : 1.7);
-  state.hitstop = Math.max(state.hitstop, hitFromBehind ? .05 : .03);
+  hitStop(hitFromBehind ? 25 : 15);
   state.kickAngle = Math.atan2(ball.vy, ball.vx);
   state.kickAge = 0;
   sound('planetHit', player.index); vibrate(hitFromBehind ? 12 : 8);
@@ -1348,7 +1365,7 @@ function interceptWithGuard(ball, contact, travelTime) {
   ball.x = x + nx * (ball.radius + 2); ball.y = y + ny * (ball.radius + 2);
   ball.trail = [];
   contactCue(contact, protectedMoon ? '#ffe19a' : broken ? '#f5e8c7' : color, broken ? .32 : .22, broken ? 'break' : 'guard');
-  state.hitstop = Math.max(state.hitstop, broken ? .06 : .04);
+  hitStop(broken ? 30 : 20);
   state.shake = Math.max(state.shake, broken ? 2.4 : 1.2);
   sound('block', player.index);
 }
@@ -1357,7 +1374,7 @@ function update(dt, raw, now) {
   for (let i = state.tapMarks.length - 1; i >= 0; i--) { state.tapMarks[i].life -= dt; if (state.tapMarks[i].life <= 0) state.tapMarks.splice(i, 1); }
   if (state.roundIntro > 0) {
     state.roundIntro = Math.max(0, state.roundIntro - dt);
-    if (state.roundIntro > .62) { moveOpeningServer(dt); moveOpeningOpponent(dt); }
+    if (state.roundIntro > .62) { moveOpeningServer(raw); moveOpeningOpponent(raw); }
     if (!state.roundIntro) { document.querySelector('#round-intro').classList.add('hidden'); state.serveBall = null; }
   }
   if (state.roundIntro > .62) { updateParticles(dt); return; }
@@ -1366,7 +1383,7 @@ function update(dt, raw, now) {
       if (player.skinHalves?.[0] === 6 && player.skinHalves[1] === 5 && player.satellites?.some(Boolean)) showSynergySignal(player, 'moonGrowth');
     }
   }
-  if (!state.roundIntro && state.mode === 'ai') updateAI(dt);
+  if (!state.roundIntro && state.mode === 'ai') updateAI(raw);
   for (const player of state.players) {
     const moveStats = statsFor(player), touchAxis = state.mobileMoveAxis[player.index], axis = Math.hypot(touchAxis.x, touchAxis.y) > .08 ? touchAxis : keyboardAxis(player.index), axisLength = Math.hypot(axis.x, axis.y);
     const slowedByField = state.slowFields.some(field => field.owner !== player.index && field.life > 0
@@ -1376,17 +1393,18 @@ function update(dt, raw, now) {
     const coneSlow = chillRank && inChillCone(opponent, player, chillRank) ? chillSpeedMultiplier(chillRank) : 1;
     const moonSlow = player.moonSlowTimer > 0 ? .72 : 1;
     const moveScale = Math.min(slowedByField ? .62 : 1, coneSlow, moonSlow) * (player.reflectBoostTimer > 0 ? 1.32 : 1);
+    // Movement and contact velocity follow real time even during hit-stop.
     if (axisLength > .08) {
       // A direction is held for this frame only. Never queue travel through a slow field.
-      player.targetX = player.x + axis.x / axisLength * moveStats.moveSpeedX * moveScale * dt;
-      player.targetY = player.y + axis.y / axisLength * moveStats.moveSpeedY * moveScale * dt;
+      player.targetX = player.x + axis.x / axisLength * moveStats.moveSpeedX * moveScale * raw;
+      player.targetY = player.y + axis.y / axisLength * moveStats.moveSpeedY * moveScale * raw;
     }
     const priorX = player.x, priorY = player.y, dx = player.targetX - player.x, dy = player.targetY - player.y;
     player.previousX = priorX; player.previousY = priorY;
-    const travelTime = Math.hypot(dx / (moveStats.moveSpeedX * moveScale), dy / (moveStats.moveSpeedY * moveScale)), moveRatio = travelTime > dt ? dt / travelTime : 1;
+    const travelTime = Math.hypot(dx / (moveStats.moveSpeedX * moveScale), dy / (moveStats.moveSpeedY * moveScale)), moveRatio = travelTime > raw ? raw / travelTime : 1;
     player.x += dx * moveRatio; player.y += dy * moveRatio;
     const target = clampTarget(player.index, player.x, player.y); player.x = target.x; player.y = target.y;
-    player.vx = (player.x - priorX) / Math.max(dt, .001); player.vy = (player.y - priorY) / Math.max(dt, .001);
+    player.vx = (player.x - priorX) / Math.max(raw, .001); player.vy = (player.y - priorY) / Math.max(raw, .001);
     player.guardTrail ||= [];
     if (moveStats.guardTrail > 0) {
       player.guardTrailCooldown = Math.max(0, (player.guardTrailCooldown || 0) - dt);
@@ -1491,7 +1509,7 @@ function update(dt, raw, now) {
         const blastRadius = 62 + Math.max(ball.clashBlast || 0, other.clashBlast || 0) * 12;
         state.shotImpacts.push({ x, y, angle: Math.atan2(dy, dx), life: .44, max: .44, explosion: 1, blastRadius });
         state.slowFields.push({ owner: explosiveOwner, x, y, radius: blastRadius * .82, life: 1.25, maxLife: 1.25, phase: 0, comet: true });
-        state.shake = Math.max(state.shake, 8); state.hitstop = Math.max(state.hitstop, .14); burst(x, y, '#fff', 30); sound('block', ball.owner);
+        state.shake = Math.max(state.shake, 8); hitStop(70); burst(x, y, '#fff', 30); sound('block', ball.owner);
         const losingBall = explosiveOwner === ball.owner ? other : ball;
         const removedAt = state.shots.indexOf(losingBall);
         if (removedAt >= 0) {
@@ -1502,7 +1520,7 @@ function update(dt, raw, now) {
       } else {
         ball.vx -= relative * nx; ball.vy -= relative * ny;
         other.vx += relative * nx; other.vy += relative * ny;
-        burst(x, y, '#fff', 5); state.hitstop = Math.max(state.hitstop, .028); sound('block', ball.owner);
+        burst(x, y, '#fff', 5); hitStop(14); sound('block', ball.owner);
       }
       ballsCollided = true; break;
     }
@@ -1549,7 +1567,7 @@ function update(dt, raw, now) {
           ball.vx += Math.sign(ball.x - target.x || 1) * 45;
           attuneBall(ball, target.index); ball.ignorePlayer = target.index; ball.ignoreTimer = .14; ball.trail = [];
           burst(ball.x, ball.y, target.index ? '#ff7770' : '#69caff', 10);
-          state.hitstop = Math.max(state.hitstop, .045); sound('block', target.index);
+          hitStop(22.5); sound('block', target.index);
           grantDeflectionEffects(target);
           trail.length = 0; target.guardTrailCooldown = guardTrailRecovery;
           blocked = true; break;
@@ -1576,7 +1594,7 @@ function update(dt, raw, now) {
       ball.vx = Math.cos(normal) * speed + (point.x < W / 2 ? 35 : -35); ball.vy = side * Math.max(180, Math.abs(Math.sin(normal) * speed));
       grantDeflectionEffects(state.players[point.owner]);
       attuneBall(ball, point.owner); ball.ignorePlayer = point.owner; ball.ignoreTimer = .16; ball.trail = [];
-      burst(point.x, point.y, point.owner ? '#ff7770' : '#69caff', 19); state.hitstop = Math.max(state.hitstop, .075); sound('block', point.owner);
+      burst(point.x, point.y, point.owner ? '#ff7770' : '#69caff', 19); hitStop(37.5); sound('block', point.owner);
       state.blockNodes.splice(pointIndex, 1); blockedByPoint = true; break;
     }
     if (blockedByPoint) continue;
@@ -1639,7 +1657,7 @@ function update(dt, raw, now) {
         ball.x = Math.max(28 + ball.radius, Math.min(W - 28 - ball.radius, impactX));
         ball.y = reboundY(defender, ball.radius); ball.ignorePlayer = defender.index; ball.ignoreTimer = .22; ball.trail = [];
         contactCue({ x: impactX, y: shieldY(defender) }, '#f5e8c7', .22, 'plate');
-        state.hitstop = Math.max(state.hitstop, .045);
+        hitStop(22.5);
         sound('block', defender.index);
       } else if (guardSlot >= 0) {
         grantDeflectionEffects(defender);
@@ -1672,7 +1690,7 @@ function update(dt, raw, now) {
         const shattered = !defender.shieldBars[guardSlot];
         const tint = strongHit ? '#fff2bc' : defender.index ? '#ff7770' : '#69caff';
         contactCue({ x: impactX, y: shieldY(defender) }, tint, shattered ? .28 : .18, shattered ? 'fracture' : 'plate');
-        state.hitstop = Math.max(state.hitstop, shattered ? .065 : .035);
+        hitStop(shattered ? 32.5 : 17.5);
         sound('block', defender.index);
       } else if (defender.armor > 0) {
         if (ball.pierce <= 0) grantDeflectionEffects(defender);
@@ -2189,9 +2207,16 @@ function renderOffers(index) {
     const offeredRank = startBonus ? 3 : Math.min(card.maxLevel || 3, level + 1 + satelliteBonus);
     const stars = '★'.repeat(offeredRank);
     const description = relicDescription(card, offeredRank);
+    const summary = level ? null : offerSummary[card.id];
+    const copy = summary && summary.length < description.length
+      ? `<span class="offer-summary" aria-hidden="true">${summary}</span><span class="offer-detail">${description}</span>`
+      : description;
+    const branchName = relicBranches.find(branch => branch.id === card.branch)?.name || '';
+    button.setAttribute('aria-label', [card.name, branchName, 'Ранг ' + offeredRank, description,
+      satelliteBonus && !startBonus ? 'Лунный образ +1 ранг' : ''].filter(Boolean).join('. '));
     button.addEventListener('focus', () => { state.upgradeFocus[index] = offerIndex; });
     const action = satelliteBonus && !startBonus ? '<small class="relic-offer-action">Лунный образ +1 ранг</small>' : level ? '<small class="relic-offer-action">Повысить ранг</small>' : '';
-    button.innerHTML = `<span class="relic-icon">${relicIcon(card.stat, card.id)}</span><span class="relic-rank" aria-label="Ранг ${offeredRank}">${stars}</span><strong>${card.name}</strong><p>${description}</p>${action}<small class="relic-branch-tag">${relicBranches.find(branch => branch.id === card.branch)?.name || ''}</small>`;
+    button.innerHTML = `<span class="relic-icon">${relicIcon(card.stat, card.id)}</span><span class="relic-rank" aria-label="Ранг ${offeredRank}">${stars}</span><strong>${card.name}</strong><p>${copy}</p>${action}<small class="relic-branch-tag">${branchName}</small>`;
     button.addEventListener('click', () => chooseUpgrade(index, card.id)); root.append(button);
   });
 }
@@ -2979,35 +3004,59 @@ try {
     }
   }
 } catch {}
-const music = new Audio(new URL('../Music/mickeyscat-liquid-time-landscape-background-music-no-copyright-638000(4).mp3', import.meta.url).href);
-music.loop = true;
-music.preload = 'auto';
-music.volume = 0;
-music.muted = audioOptions.music === 0;
+const tracks = {
+  menu: new Audio(new URL('../Music/menu.mp3', import.meta.url).href),
+  battle: new Audio(new URL('../Music/battle.mp3', import.meta.url).href)
+};
+for (const track of Object.values(tracks)) {
+  track.loop = true;
+  track.volume = 0;
+  track.preload = track === tracks.menu ? 'auto' : 'metadata';
+}
 let musicScene = '';
 let musicFadeFrame = 0;
-const MUSIC_LEVELS = { menu: .085, battle: .085, upgrade: .058, ending: .075 };
-function syncMusic(scene = state.phase) {
-  const nextScene = ['round-result', 'between'].includes(scene) ? 'battle'
-    : ['menu', 'skins', 'roster'].includes(scene) ? 'menu'
-      : scene === 'upgrade' ? 'upgrade' : scene === 'ending' ? 'ending' : 'battle';
-  if (nextScene === musicScene && !music.paused) return;
-  musicScene = nextScene;
-  const targetVolume = (MUSIC_LEVELS[nextScene] ?? .1) * audioOptions.music;
-  if (!music.paused) {
-    const from = music.volume, to = targetVolume, started = performance.now(), duration = 1050;
-    cancelAnimationFrame(musicFadeFrame);
-    const fade = now => {
-      const t = Math.min(1, (now - started) / duration);
-      music.volume = from + (to - from) * (t * t * (3 - 2 * t));
-      if (t < 1) musicFadeFrame = requestAnimationFrame(fade);
-    };
-    musicFadeFrame = requestAnimationFrame(fade);
-  } else music.volume = targetVolume;
-  music.play().catch(() => {});
+// Match the previous soundtrack's perceived level, leaving room for impacts.
+const MUSIC_LEVELS = { menu: .15, battle: .18, upgrade: .12, ending: .13 };
+function syncMusic(scene = state.phase, immediate = false) {
+  const next = ['menu', 'skins', 'roster', 'zoo'].includes(scene) || (scene === 'upgrade' && state.initialUpgradePhase)
+    ? 'menu' : scene === 'ending' || scene === 'upgrade' ? scene : 'battle';
+  const combat = next === 'battle' || next === 'upgrade';
+  const current = combat ? tracks.battle : tracks.menu;
+  const previous = combat ? tracks.menu : tracks.battle;
+  const target = MUSIC_LEVELS[next] * audioOptions.music;
+  if (!immediate && next === musicScene && (!current.paused || !target)) return;
+  musicScene = next;
+  cancelAnimationFrame(musicFadeFrame);
+  if (!target) {
+    for (const track of Object.values(tracks)) {
+      track.muted = true;
+      track.pause();
+      track.volume = 0;
+    }
+    return;
+  }
+  current.muted = false;
+  const from = current.volume, outgoing = previous.volume;
+  const start = performance.now();
+  function fade(now) {
+    const t = immediate ? 1 : Math.min(1, Math.max(0, now - start) / 850);
+    const mix = t * t * (3 - 2 * t);
+    current.volume = from + (target - from) * mix;
+    previous.volume = outgoing * (1 - mix);
+    if (t < 1) musicFadeFrame = requestAnimationFrame(fade);
+    else previous.pause();
+  }
+  fade(start);
+  if (current.paused) current.play().catch(() => {
+    // Autoplay may be blocked until a user gesture.
+    if (current.paused) current.volume = 0;
+  });
 }
-document.addEventListener('pointerdown', () => syncMusic(state.phase), { once: true, passive: true });
-document.addEventListener('keydown', () => syncMusic(state.phase), { once: true });
+function resumeMusic() {
+  if (tracks.menu.paused && tracks.battle.paused) syncMusic();
+}
+document.addEventListener('pointerdown', resumeMusic, { passive: true });
+document.addEventListener('keydown', resumeMusic);
 // Root, interval, envelope length, pitch glide and waveform for each component.
 const voices = [
   [247, 1.5, .15, 1.35, 'triangle'], [330, 2, .30, .92, 'sine'],
@@ -3210,10 +3259,7 @@ for (const name of Object.keys(audioOptions)) {
     if (audioOptions[name] > 0) lastAudibleVolume[name] = audioOptions[name];
     paintVolume();
     if (name === 'music') {
-      cancelAnimationFrame(musicFadeFrame);
-      music.muted = audioOptions.music === 0;
-      music.volume = (MUSIC_LEVELS[musicScene] ?? .1) * audioOptions.music;
-      if (audioOptions.music && music.paused) music.play().catch(() => {});
+      syncMusic(state.phase, true);
     } else {
       if (sfxOutput) sfxOutput.gain.value = audioOptions.sfx;
       sound('tick');
