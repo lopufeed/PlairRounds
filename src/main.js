@@ -232,9 +232,9 @@ function showUniverseKeyStatus(message, success = false) {
 }
 // The transmissions sit outside the range of all 230 career keys.
 const transmissions = [
-  { wins: 1, code: 'ARC', clue: 'Странник оставил на карте три звезды. Читай слева направо', track: 'A · R · C' },
-  { wins: 2, code: 'SUN', clue: 'Страж читал карту с обратной стороны', track: 'N · U · S' },
-  { wins: 4, code: 'ORB', clue: 'Каратель вычеркнул каждую вторую букву. Повтори его ход', track: 'O S R U B N' }
+  { wins: 1, code: 'ARC', clue: 'След Странника', track: 'ARC' },
+  { wins: 2, code: 'SUN', clue: 'Страж начал с правого края', track: 'NUS' },
+  { wins: 4, code: 'ORB', clue: 'На полях карты', track: 'OSRUBN' }
 ];
 function transmissionStage() {
   const next = transmissions.findIndex((_, i) => !storySeen.has('echo:' + (i + 1)));
@@ -243,22 +243,28 @@ function transmissionStage() {
 function radioMessage() {
   const wins = careerDifficultyWins();
   if (!wins) return '';
-  const next = transmissions[transmissionStage()];
-  if (!next) return wins < 4 ? 'Собери заново четыре знака на карте' :
-    storySeen.has('echo:home') ? 'Две планеты. Обе орбиты заняты' : 'Пятый знак появился среди созвездий. Установи контакт с Эхом';
-  if (wins < next.wins) return next.wins === 2 ? 'Вторая часть карты у Звёздного Стража' : 'Для последней записи нужны знаки всех четырёх сущностей';
-  return next.clue + '  ' + next.track;
+  const stage = transmissionStage(), next = transmissions[stage];
+  if (!next) return wins < 4 ? 'На карте не хватает созвездий' :
+    storySeen.has('echo:home') ? 'Обе планеты на месте' : 'Среди созвездий появилось Эхо';
+  if (wins < next.wins) return next.wins === 2 ? 'Оборот карты у Звёздного Стража' : 'На карте не хватает созвездий';
+  const letters = [...next.track].map((letter, i) => stage === 2 && i % 2 ? `<s>${letter}</s>` : `<b>${letter}</b>`).join('');
+  return `<span>${next.clue}</span><span class="star-trace" role="img" aria-label="${next.clue}. ${stage === 2 ? 'Не зачёркнуты O, R, B' : [...next.track].join(', ')}">
+    <svg viewBox="0 0 144 32" aria-hidden="true" fill="none" stroke="currentColor">
+      <path d="M2 28 Q72 -16 142 28" opacity=".54"/>
+      <g fill="currentColor"><circle cx="18" cy="19" r="2"/><circle cx="72" cy="6" r="2"/><circle cx="126" cy="19" r="2"/></g>
+    </svg><span>${letters}</span></span>`;
 }
 function refreshRadio() {
-  const hint = document.querySelector('.key-lore');
-  hint.textContent = radioMessage() || 'Запиши ключ, чтобы вернуться к этой вселенной';
+  const hint = document.querySelector('#key-signal');
+  hint.innerHTML = radioMessage();
+  hint.hidden = !hint.innerHTML;
 }
 function receiveTransmission(code) {
   const index = transmissions.findIndex(t => t.code === code);
   if (index < 0) return false;
   const stage = transmissionStage();
   if (index !== stage || careerDifficultyWins() < transmissions[index].wins) {
-    showUniverseKeyStatus(index < stage ? 'Этот сигнал уже принят' : 'Сначала найди предыдущие знаки на карте');
+    showUniverseKeyStatus(index < stage ? 'Этот сигнал уже принят' : 'Пока нет ответа');
     return true;
   }
   markStorySeen('echo:' + (stage + 1));
@@ -267,7 +273,7 @@ function receiveTransmission(code) {
   renderRoster();
   renderCareerProgress();
   sound('signal', 0);
-  showUniverseKeyStatus(stage === 2 ? 'Контакт установлен' : 'Карта изменилась', true);
+  showUniverseKeyStatus(['Три звезды легли на одну орбиту', 'На карте проступил край планеты', 'Эхо ответило'][stage], true);
   return true;
 }
 function applyUniverseKey() {
@@ -448,12 +454,30 @@ function computePlayerStats(player) {
   return s;
 }
 
+// Keep screen changes synchronous: the arena needs its final bounds before the first serve.
+let screenEntrance;
 function switchScreen(id) {
-  if (state.phase === 'menu' && id !== 'menu') resetMenuPlanet();
+  const from = state.phase;
+  if (from === 'menu' && id !== 'menu') resetMenuPlanet();
   Object.entries(screens).forEach(([name, node]) => node.classList.toggle('hidden', name !== id));
   state.phase = id;
   syncMusic(id);
   if (id === 'battle') resizeCanvas();
+  if (from === id) return;
+  screenEntrance?.cancel();
+  const screen = screens[id];
+  if (motionPreference.matches || !screen.animate) return;
+  const back = id === 'menu' || (id === 'roster' && from === 'zoo');
+  const arena = id === 'battle';
+  // The opening serve stays fixed under the pointer. The menus settle along a short arc.
+  const frames = arena ? [{ opacity: .48 }, { opacity: 1 }] : [
+    { opacity: .32, translate: back ? '-10px 3px' : '10px 3px' },
+    { opacity: .95, translate: back ? '-2px 0' : '2px 0', offset: .62 },
+    { opacity: 1, translate: '0 0' }
+  ];
+  screenEntrance = screen.animate(frames, {
+    duration: arena ? 135 : back ? 175 : 225, easing: 'cubic-bezier(.2,.7,.25,1)'
+  });
 }
 
 function playerLevel(xp = career.xp) { return Math.min(MAX_PLAYER_LEVEL, 1 + Math.floor(Math.max(0, xp) / XP_PER_LEVEL)); }
@@ -463,7 +487,7 @@ function discoveryCount() { return relics.filter(card => (relicUnlockLevels[card
 function renderCareerProgress(animate = false) {
   const returned = storySeen.has('echo:home') && careerDifficultyWins() >= 4;
   screens.menu.classList.toggle('first-world-returned', returned);
-  document.querySelector('#opening-lore').lastElementChild.textContent = returned ? 'Теперь обе снова на карте' : openingText[1];
+  document.querySelector('#opening-lore').lastElementChild.textContent = returned ? 'Сегодня я снова вижу обе' : openingText[1];
   document.querySelectorAll('.orbit-witness').forEach((mark, i) => {
     mark.classList.toggle('found', Boolean(career.difficultyWins?.[i]));
   });
@@ -814,7 +838,7 @@ function startRound() {
   introTitle.innerHTML = introTitle.textContent.split(' ').map((word, wordIndex) => `<span class="round-title-word">${[...word].map((letter, index) => `<span style="--letter-index:${wordIndex * 20 + index}">${letter}</span>`).join('')}</span>`).join(' ');
   const quote = document.querySelector('#entity-quote');
   const firstContact = state.mode === 'ai' && !state.zooMode && state.duelsPlayed === 1 && markStorySeen(`entity:${state.aiDifficulty}`);
-  quote.textContent = firstContact ? `«${isEchoMatch() ? 'Я повторю твой первый ход' : entityLore[state.aiDifficulty].quote}»` : '';
+  quote.textContent = firstContact ? `«${isEchoMatch() ? 'Я помню твой первый ход' : entityLore[state.aiDifficulty].quote}»` : '';
   quote.classList.toggle('hidden', !firstContact);
   document.querySelector('#synergy-signal').classList.add('hidden');
   roundIntro.classList.remove('hidden');
@@ -2024,7 +2048,7 @@ function startRewardPhase() {
 function showUpgradePhase(initial = false) {
   state.initialUpgradePhase = initial;
   const story = document.querySelector('#upgrade-story'), unlocked = initial ? null : state.newlyUnlockedSynergy;
-  story.textContent = unlocked ? `${unlocked.name} · ${unlocked.text}` : '';
+  story.textContent = unlocked?.name || '';
   story.classList.toggle('hidden', !unlocked);
   state.upgradeChoices = [null, null]; state.upgradeFocus = [0, 0]; state.upgradePrevious = [null, null];
   state.upgradeOffers = state.players.map((player, index) => {
@@ -2279,6 +2303,16 @@ function scheduleUpgradeStart() {
   }, 300);
 }
 
+function submitPlairScore(reason) {
+  if (reason !== 'match' || state.mode !== 'ai' || state.zooMode ||
+      !state.campaignWins.includes(5) || !Number.isFinite(state.sessionXp)) return;
+  try {
+    if (typeof window.PLAIR?.score === 'function') window.PLAIR.score(state.sessionXp);
+  } catch (error) {
+    console.warn('PLAIR score unavailable', error);
+  }
+}
+
 function showEnding(winner, reason = 'match') {
   let unlockedDifficulty = null;
   let newlyUnlockedPlanets = [];
@@ -2299,6 +2333,7 @@ function showEnding(winner, reason = 'match') {
     }
   }
   try { localStorage.setItem(CAREER_KEY, JSON.stringify(career)); } catch {}
+  const firstResult = !state.careerRecorded;
   recordCareerSession();
   const unlocks = document.querySelector('#session-skins');
   const unlockedSynergy = state.newlyUnlockedSynergy;
@@ -2315,9 +2350,12 @@ function showEnding(winner, reason = 'match') {
   document.querySelector('#ending-title').textContent = winnerTitle;
   const story = document.querySelector('#ending-story');
   const finalRecord = !echoVictory && !state.startedComplete && reason !== 'surrender' && !state.zooMode && currentUniverseKey() === 'END' && markStorySeen('end-reveal');
-  story.textContent = echoVictory ? 'Впервые за всё это время вторая планета остановилась раньше тебя' : finalRecord ? 'На старой карте появилась первая планета. Она движется за твоей рукой' : firstEntityVictory ? entityLore[state.aiDifficulty].fragment + ([0, 1, 3].includes(state.aiDifficulty) ? '. В ключе вселенной слышен сигнал' : '') : '';
+  story.textContent = echoVictory ? 'Я убрал руку. Вторая планета ещё двигалась'
+    : finalRecord ? 'На пустой орбите появилась точка. Она движется за моей рукой'
+    : firstEntityVictory ? entityLore[state.aiDifficulty].finding : '';
   story.classList.toggle('hidden', !story.textContent);
-  switchScreen('ending'); if (p1 && window.PLAIR?.score) window.PLAIR.score(5);
+  switchScreen('ending');
+  if (firstResult) submitPlairScore(reason);
 }
 
 function resizeCanvas() {

@@ -7,7 +7,7 @@
     <meta name="description" content="PLΛNETS — настольная космическая дуэль" />
     <title>PLΛNETS</title>
     <!-- Для подтверждения авторства PLAIR добавь сюда: <meta name="plair-verify" content="plair-ТВОЙ-КОД"> -->
-    <!-- Для отправки очков подключи SDK: <script src="https://plair.pro/sdk.js"></script> -->
+    <script src="https://plair.pro/sdk.js?v=2"></script>
   </head>
   <body>
     <main class="app">
@@ -131,10 +131,10 @@
         <div class="exit-card universe-key-card">
           <button id="universe-key-close" class="universe-key-close" type="button" aria-label="Закрыть">×</button>
           <h2 id="universe-key-title">Ключ вселенной</h2>
-          <p class="universe-key-current">Ключ текущей вселенной — <b id="universe-current-key">AAA</b><button id="universe-key-copy" type="button">КОПИРОВАТЬ</button></p>
-          <label for="universe-key-input">ОБНОВИ ВСЕЛЕННУЮ ДРУГИМ КЛЮЧОМ</label>
-          <p class="key-lore">Запиши ключ, чтобы вернуться к этой вселенной</p>
-          <input id="universe-key-input" type="text" inputmode="text" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="universe-key-status">
+          <p class="universe-key-current">Твой ключ <b id="universe-current-key">AAA</b><button id="universe-key-copy" type="button">КОПИРОВАТЬ</button></p>
+          <label for="universe-key-input">Ввести другой ключ</label>
+          <div class="key-lore" id="key-signal" hidden></div>
+          <input id="universe-key-input" type="text" inputmode="text" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="key-signal universe-key-status">
           <p id="universe-key-status" class="universe-key-status" aria-live="polite"></p>
           <button id="universe-key-apply" class="mode-button mode-primary" type="button">ПЕРЕПРОГРАММИРОВАТЬ</button>
         </div>

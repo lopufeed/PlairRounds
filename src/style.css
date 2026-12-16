@@ -1762,7 +1762,10 @@ body:after{opacity:.24;animation:none}
   .roster-card-copy .discovery-lore{font-size:.58rem}
   .round-intro .entity-quote{margin-top:9px}
 }
-@media(max-width:760px) and (max-height:760px){
+@media(max-width:760px){
+  #skins .skin-showcase{justify-content:center;min-height:min-content}
+  #skins .skin-showcase .showcase-copy{min-width:0;max-width:none;align-self:stretch}
+  #skins #skin-showcase-synergy span{white-space:normal;text-wrap:pretty;overflow:visible}
   .skin-showcase .showcase-copy{padding-top:0;margin-left:clamp(72px,24vw,130px);width:auto;max-width:calc(100% - clamp(72px,24vw,130px));gap:3px}
   .skin-showcase .showcase-orb{left:15%;top:50%;width:clamp(62px,17vw,95px)}
   .skin-showcase .showcase-orbit.orbit-one{left:15%;top:50%;width:27%}
@@ -1929,4 +1932,78 @@ body:after{opacity:.24;animation:none}
   #round-intro strong { animation: none; }
   #round-intro strong .round-title-word > span { transform: none !important; }
   #upgrade.upgrade-screen { min-height: 0; }
+}
+
+/* One handwritten observation beneath the map, never over the logo. */
+#menu h1 { margin-bottom: clamp(10px, 1.8svh, 20px); }
+#menu .opening-lore { margin: 0 0 clamp(14px, 2.7svh, 28px); line-height: 1.32; text-wrap: balance; }
+#menu .opening-lore span { width: fit-content; }
+#key-signal:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 0 0 14px;
+  font: 400 .94rem/1.26 Gnocchi, Georgia, serif;
+  color: #e4d7ae;
+}
+#universe-key-dialog .universe-key-card { max-height: 94dvh; overflow-y: auto; }
+#universe-key-dialog .universe-key-current { align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+#universe-key-dialog #universe-key-copy { margin-left: auto; }
+#universe-key-dialog label[for="universe-key-input"] { margin-bottom: 8px; font-size: clamp(.72rem, 2.6vw, .9rem); }
+#universe-key-dialog .universe-key-status { height: auto; min-height: 1.4em; text-wrap: pretty; }
+.star-trace {
+  position: relative; display: block; width: min(144px, 100%); flex: 0 1 144px;
+  color: #f0cd79; margin-block: 4px; isolation: isolate;
+}
+.star-trace svg { display: block; width: 100%; }
+.star-trace > span { display: flex; padding-inline: 5%; justify-content: space-between; font: 400 .79rem/1.2 GreengothWide, Georgia, serif; }
+.star-trace b { color: #fff1c8; font-weight: 400; }
+.star-trace b:nth-child(2):nth-last-child(2) { translate: 0 -12px; }
+.star-trace s { color: #97a5a1; text-decoration-color: #e6805e; text-decoration-thickness: 2px; }
+.story-records .star-trace { margin-top: 12px; }
+.story-records article { min-width: 0; }
+.story-records p, #ending .ending-story, #skins .showcase-lore, #round-intro .entity-quote { text-wrap: pretty; overflow-wrap: anywhere; }
+#ending .ending-story { margin-block: 6px 14px; max-width: min(100%, 38ch); }
+#upgrade .upgrade-story { overflow-wrap: anywhere; text-wrap: balance; }
+#skins .planet-note summary, .discovery-note summary { padding-block: 6px; }
+#skins .planet-note[open] summary, .discovery-note[open] summary { color: #f1ce7b; }
+#skins .planet-note[open] p { margin: 0 0 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #key-signal .star-trace path { stroke-dasharray: 160; animation: map-trace .56s ease-out both; }
+  #key-signal .star-trace b { animation: map-star .32s ease-out both; }
+  #key-signal .star-trace b:nth-child(2) { animation-delay: .1s; }
+  #key-signal .star-trace b:nth-child(3) { animation-delay: .2s; }
+  .planet-note[open] p, .discovery-note[open] small, #ending .ending-story { animation: map-star .24s ease-out both; }
+  :is(.mode-button, .skin-chip, .relic-card, .ai-difficulty-option, .text-button, .skin-start, .exit-actions button, .roster-actions button, summary) {
+    transition-property: transform, background-color, border-color, color, box-shadow, filter, scale;
+    transition-duration: .16s;
+    transition-timing-function: ease-out;
+  }
+  :is(.mode-button, .skin-chip, .relic-card, .ai-difficulty-option, .text-button, .skin-start, .exit-actions button, .roster-actions button, summary):not(:disabled):active {
+    scale: .978; transition-duration: 55ms;
+  }
+}
+@keyframes map-trace { from { stroke-dashoffset: 160; } to { stroke-dashoffset: 0; } }
+@keyframes map-star { from { opacity: 0; translate: 0 3px; } to { opacity: 1; } }
+
+/* Keep the opening motion shorter than the first input. */
+@media (prefers-reduced-motion: no-preference) {
+  #menu h1 .logo-letter { animation-duration: .34s, 3.1s; }
+  #menu .mode-picks, #skins .skin-start-row, #ending .career-summary {
+    animation: controls-settle .22s cubic-bezier(.2,.7,.25,1) both;
+  }
+  #skins .skin-title h2, #ending h2 { animation-duration: .34s; }
+  #ending.defeat h2 { animation-duration: .48s; }
+  .exit-confirm:not(.hidden) .exit-card { animation: controls-settle .16s ease-out both; }
+}
+@keyframes controls-settle {
+  from { opacity: .58; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu h1 .logo-letter, #skins .skin-title h2, #ending h2,
+  #upgrade .relic-card, .exit-confirm .exit-card { animation: none; opacity: 1; }
 }
