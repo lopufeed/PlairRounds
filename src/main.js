@@ -347,7 +347,6 @@ function showSynergySignal(player, effect) {
   clearTimeout(storySignalTimer);
   storySignalTimer = window.setTimeout(() => signal.classList.add('hidden'), 1500);
 }
-document.querySelector('#opening-lore').innerHTML = openingText.map(line => `<span>${line}</span>`).join('');
 
 function makePlayer(index) {
   const halves = [...(state.chosenSkinHalves[index] || [state.chosenSkins[index], null])];
@@ -487,7 +486,10 @@ function discoveryCount() { return relics.filter(card => (relicUnlockLevels[card
 function renderCareerProgress(animate = false) {
   const returned = storySeen.has('echo:home') && careerDifficultyWins() >= 4;
   screens.menu.classList.toggle('first-world-returned', returned);
-  document.querySelector('#opening-lore').lastElementChild.textContent = returned ? 'Сегодня я снова вижу обе' : openingText[1];
+  const inscription = document.querySelector('#opening-lore');
+  const lines = [openingText[0], returned ? 'Сегодня я снова вижу обе' : openingText[1]];
+  inscription.querySelectorAll('textPath').forEach((path, i) => { path.textContent = lines[i]; });
+  inscription.setAttribute('aria-label', lines.join('. '));
   document.querySelectorAll('.orbit-witness').forEach((mark, i) => {
     mark.classList.toggle('found', Boolean(career.difficultyWins?.[i]));
   });
@@ -524,7 +526,7 @@ function renderRoster() {
   const synergyIcons = { plateOnDeflect: ['plates'], destroySources: ['nodeChance'], moonFlash: ['chillAura'], deflectSpeed: ['moveSpeed'], plateReturn: ['wardChance'], persistentSources: ['nodeCharge'], satelliteLevel: ['satellites', 'satellite'], enemyTrails: ['bounce', 'ricochet'], sourceRepair: ['armor'], moonSources: ['orbitSpeed'], moonSource: ['nodeChance'], strongRicochet: ['bounce'], moonRepair: ['plates'], moonCharge: ['chargeRate'], moonGrowth: ['satellites', 'satellite'], wallMoonRegen: ['satelliteRegen'] };
   const synergyMarkup = planetSynergies.map((synergy, index) => career.synergies?.includes(synergy.key)
     ? `<article class="roster-card is-open synergy-roster-card" style="--discovery-accent:${accents[index % accents.length]}" tabindex="0" aria-label="${synergy.name}. ${synergy.text}"><div class="roster-art"><span class="roster-icon">${relicIcon(...synergyIcons[synergy.effect])}</span></div><div class="roster-card-copy"><h3>${synergy.name}</h3><p>${synergy.text}</p><details class="discovery-note"><summary>Запись</summary><small class="discovery-lore">${synergyLore[synergy.effect] || ''}</small></details></div></article>`
-    : `<article class="roster-card is-locked synergy-roster-card synergy-locked" style="--discovery-accent:${accents[index % accents.length]}" tabindex="0" aria-label="Закрытая синергия. Откроется после победы на этом сочетании"><div class="roster-locked-core">${lockSvg}<small class="roster-status">${ballSkins[Number(synergy.key[0])]?.name} + ${ballSkins[Number(synergy.key[2])]?.name}</small></div></article>`).join('');
+    : `<article class="roster-card is-locked synergy-roster-card synergy-locked" style="--discovery-accent:${accents[index % accents.length]}" tabindex="0" aria-label="Закрытая синергия. Откроется после победы в матче на этом сочетании"><div class="roster-locked-core">${lockSvg}<small class="roster-status">${ballSkins[Number(synergy.key[0])]?.name} + ${ballSkins[Number(synergy.key[2])]?.name}</small></div></article>`).join('');
   const found = entityLore.map((entry, index) => (career.difficultyWins?.[index] || 0) > 0 ? `<article><h3>${aiDifficulties[index].name}</h3><p>${entry.fragment}</p></article>` : '').join('');
   const signal = radioMessage();
   const transmission = signal ? `<article class="lost-signal"><h3>Ключ вселенной</h3><p>${signal}</p></article>` : '';
@@ -584,7 +586,7 @@ function closeRosterResetConfirm() {
   resetConfirmOpener?.focus(); resetConfirmOpener = null;
 }
 function recordCareerSession() {
-  if (state.careerRecorded) return;
+  if (state.careerRecorded) return [];
   state.careerRecorded = true;
   const oldWins = career.wins, oldXp = career.xp, oldLevel = playerLevel(oldXp), sessionWins = state.sessionRoundWins;
   state.sessionXp = sessionWins * 50;
@@ -592,8 +594,6 @@ function recordCareerSession() {
   const newLevel = playerLevel();
   try { localStorage.setItem(CAREER_KEY, JSON.stringify(career)); } catch {}
   const newlyUnlockedRelics = relics.filter(card => (relicUnlockLevels[card.id] || 1) > oldLevel && (relicUnlockLevels[card.id] || 1) <= newLevel);
-  const newlyUnlockedSkins = [];
-  const maxed = newLevel >= MAX_PLAYER_LEVEL;
   const levelLabel = document.querySelector('#session-level');
   const xpFill = document.querySelector('#session-xp-fill');
   xpFill.style.transition = 'none';
@@ -611,9 +611,7 @@ function recordCareerSession() {
     const advanceXp = now => { const progress = Math.min(1, (now - started) / duration), eased = 1 - (1 - progress) ** 3; paintXp(fromXp + (toXp - fromXp) * eased); if (progress < 1) requestAnimationFrame(advanceXp); else { levelLabel.classList.remove('level-up'); xpFill.style.removeProperty('transition'); } };
     requestAnimationFrame(advanceXp);
   }
-  let unlockOrder = 0;
-  document.querySelector('#session-relics').innerHTML = newlyUnlockedRelics.length ? `<small class="unlock-heading">НОВЫЕ УЛУЧШЕНИЯ</small>${newlyUnlockedRelics.map(card => `<span class="unlock-chip" style="--unlock-delay:${Math.min(unlockOrder++ * 70, 280)}ms"><b>${card.name}</b></span>`).join('')}` : '';
-  document.querySelector('#session-skins').innerHTML = newlyUnlockedSkins.length ? `<small class="unlock-heading">НОВЫЕ ПЛАНЕТЫ</small>${newlyUnlockedSkins.map(skin => `<span class="unlock-chip" style="--unlock-delay:${Math.min(unlockOrder++ * 70, 280)}ms"><b>${skin.name}</b></span>`).join('')}` : '';
+  return newlyUnlockedRelics;
 }
 
 function newGame(mode) {
@@ -628,6 +626,14 @@ function hasCompleteSkinSelection(player) {
   const halves = state.chosenSkinHalves[player];
   return skinHalfGroups.every((group, half) => group.includes(halves?.[half]) && skinIsUnlocked(halves[half]));
 }
+
+const constellations = [
+      '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 3 12 9-4 15H8L4 12 18 3Zm0 9 8 6-8 6-8-6 8-6Z"/><path d="m4 12 14 6 12-6M8 27l10-9 8 9"/><circle cx="18" cy="3" r="1.2"/><circle cx="30" cy="12" r="1.2"/><circle cx="26" cy="27" r="1.2"/><circle cx="8" cy="27" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="18" cy="18" r="1.2"/></svg>',
+      '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 2 4 10 10-5-5 10 8 2-9 5 5 9-10-5-3 8-3-10-10 5 5-10-8-3 10-4-5-9 10 5 1-8Z"/><path d="m8 9 20 18M28 9 8 27M3 19l30-2"/><circle cx="18" cy="2" r="1.1"/><circle cx="32" cy="7" r="1.1"/><circle cx="35" cy="19" r="1.1"/><circle cx="30" cy="33" r="1.1"/><circle cx="18" cy="34" r="1.1"/><circle cx="6" cy="32" r="1.1"/><circle cx="2" cy="18" r="1.1"/><circle cx="7" cy="7" r="1.1"/></svg>',
+      '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3 33 29H3L18 3Z"/><path d="M18 3v18M3 29l15-8 15 8"/><circle cx="18" cy="3" r="1.2"/><circle cx="3" cy="29" r="1.2"/><circle cx="33" cy="29" r="1.2"/><circle cx="18" cy="21" r="1.2"/></svg>',
+      '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 1 4 10 10-7-6 11 9 3-11 3 7 10-11-6-2 10-3-11-10 7 5-12-9-3 11-3L5 3l11 6 2-8Z"/><path d="m3 15 30 7M5 29 31 7M18 1v34"/><circle cx="18" cy="1" r="1.1"/><circle cx="32" cy="4" r="1.1"/><circle cx="35" cy="18" r="1.1"/><circle cx="31" cy="31" r="1.1"/><circle cx="18" cy="35" r="1.1"/><circle cx="5" cy="31" r="1.1"/><circle cx="1" cy="18" r="1.1"/><circle cx="5" cy="4" r="1.1"/></svg>'
+    ];
+constellations.push('<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13" stroke-dasharray="17 4"/><circle cx="18" cy="18" r="6"/><path d="M1 22Q18 7 35 14Q18 29 1 22ZM18 1V8M18 28V35"/></svg>');
 
 function renderSkinPicker() {
   const players = document.querySelector('#skin-players'), options = document.querySelector('#skin-options');
@@ -672,7 +678,7 @@ function renderSkinPicker() {
   document.querySelector('#skin-showcase-idea').textContent = loreIndex == null ? '' : planetThemes[loreIndex];
   document.querySelector('#skin-showcase-bonus').textContent = '';
   document.querySelector('#skin-showcase-lore').textContent = loreIndex == null ? '' : planetLore[loreIndex];
-  synergyElement.innerHTML = synergy ? (synergyUnlocked ? `<b>${synergy.name}</b><span>${synergy.text}</span>` : '<span>Победи, чтобы открыть синергию</span>') : '';
+  synergyElement.innerHTML = synergy ? (synergyUnlocked ? `<b>${synergy.name}</b><span>${synergy.text}</span>` : '<span>Выиграй матч, чтобы открыть синергию</span>') : '';
   synergyElement.classList.toggle('is-unlocked', Boolean(synergyUnlocked));
   const synergyKey = synergy?.key || '';
   synergyElement.classList.remove('synergy-change');
@@ -721,13 +727,6 @@ function renderSkinPicker() {
     const unlocked = echoOpen ? echoIndex : career.difficultyUnlocked || 0;
     difficultyPicker.classList.toggle('echo-open', echoOpen);
     state.aiDifficulty = Math.min(state.aiDifficulty, unlocked);
-    const constellations = [
-      '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 3 12 9-4 15H8L4 12 18 3Zm0 9 8 6-8 6-8-6 8-6Z"/><path d="m4 12 14 6 12-6M8 27l10-9 8 9"/><circle cx="18" cy="3" r="1.2"/><circle cx="30" cy="12" r="1.2"/><circle cx="26" cy="27" r="1.2"/><circle cx="8" cy="27" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="18" cy="18" r="1.2"/></svg>',
-      '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 2 4 10 10-5-5 10 8 2-9 5 5 9-10-5-3 8-3-10-10 5 5-10-8-3 10-4-5-9 10 5 1-8Z"/><path d="m8 9 20 18M28 9 8 27M3 19l30-2"/><circle cx="18" cy="2" r="1.1"/><circle cx="32" cy="7" r="1.1"/><circle cx="35" cy="19" r="1.1"/><circle cx="30" cy="33" r="1.1"/><circle cx="18" cy="34" r="1.1"/><circle cx="6" cy="32" r="1.1"/><circle cx="2" cy="18" r="1.1"/><circle cx="7" cy="7" r="1.1"/></svg>',
-      '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3 33 29H3L18 3Z"/><path d="M18 3v18M3 29l15-8 15 8"/><circle cx="18" cy="3" r="1.2"/><circle cx="3" cy="29" r="1.2"/><circle cx="33" cy="29" r="1.2"/><circle cx="18" cy="21" r="1.2"/></svg>',
-      '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 1 4 10 10-7-6 11 9 3-11 3 7 10-11-6-2 10-3-11-10 7 5-12-9-3 11-3L5 3l11 6 2-8Z"/><path d="m3 15 30 7M5 29 31 7M18 1v34"/><circle cx="18" cy="1" r="1.1"/><circle cx="32" cy="4" r="1.1"/><circle cx="35" cy="18" r="1.1"/><circle cx="31" cy="31" r="1.1"/><circle cx="18" cy="35" r="1.1"/><circle cx="5" cy="31" r="1.1"/><circle cx="1" cy="18" r="1.1"/><circle cx="5" cy="4" r="1.1"/></svg>'
-    ];
-    constellations.push('<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13" stroke-dasharray="17 4"/><circle cx="18" cy="18" r="6"/><path d="M1 22Q18 7 35 14Q18 29 1 22ZM18 1V8M18 28V35"/></svg>');
     const contacts = echoOpen ? opponents : aiDifficulties;
     difficultyPicker.innerHTML = `<div class="ai-difficulty-heading"><span class="ai-difficulty-label">${aiDifficultyContactLabel(state.aiDifficulty)}</span></div><div class="ai-difficulty-options">${contacts.map((difficulty, index) => {
       const available = index <= unlocked;
@@ -792,6 +791,10 @@ function partyLabel(number) {
   return `${order[number - 1] || number} ПАРТИЯ`;
 }
 
+const ROUND_TITLE_MS = 1150;
+const SERVE_WINDOW = .4;
+const RESULT_MS = 1200;
+
 function startRound() {
   clearTimeout(state.continueTimer); state.continueTimer = 0;
   state.phase = 'battle';
@@ -815,18 +818,19 @@ function startRound() {
       sum + (card.branch === branch.id ? player.cards[card.id] || 0 : 0), 0));
   }
   state.gestures.clear();
-  state.roundIntro = 2.4;
+  state.roundIntro = ROUND_TITLE_MS / 1000 + SERVE_WINDOW;
   state.serveOwner = state.nextServeOwner ?? (state.mode === 'ai' ? 0 : (Math.random() < .5 ? 0 : 1));
   state.nextServeOwner = null;
   state.mind = { time: 0, wait: 0, sampleAt: 0, memory: [], tracked: null };
   const side = Math.random() < .5 ? -1 : 1;
   state.aiServeDirection = [side * .42, side * .2, side, side * .75, side * .55][state.aiDifficulty];
   state.serveAngle = 0; state.serveAimPointer = null;
-  state.serveBall = createPongBall(state.serveOwner, .24, 0);
+  state.serveBall = createPongBall(state.serveOwner, .16, 0);
   state.finalBreach = null;
   prepareFirstRoundHint();
   document.querySelector('#curtain').classList.add('hidden');
   const roundIntro = document.querySelector('#round-intro');
+  roundIntro.style.setProperty('--intro-time', `${ROUND_TITLE_MS}ms`);
   const deciding = Math.max(...state.campaignWins) === 4;
   arenaWrap.classList.toggle('deciding', deciding);
   arenaWrap.classList.toggle('echo-contact', isEchoMatch());
@@ -1390,10 +1394,10 @@ function update(dt, raw, now) {
   for (let i = state.tapMarks.length - 1; i >= 0; i--) { state.tapMarks[i].life -= dt; if (state.tapMarks[i].life <= 0) state.tapMarks.splice(i, 1); }
   if (state.roundIntro > 0) {
     state.roundIntro = Math.max(0, state.roundIntro - dt);
-    if (state.roundIntro > .62) { moveOpeningServer(raw); moveOpeningOpponent(raw); }
+    if (state.roundIntro > SERVE_WINDOW) { moveOpeningServer(raw); moveOpeningOpponent(raw); }
     if (!state.roundIntro) { document.querySelector('#round-intro').classList.add('hidden'); state.serveBall = null; }
   }
-  if (state.roundIntro > .62) { updateParticles(dt); return; }
+  if (state.roundIntro > SERVE_WINDOW) { updateParticles(dt); return; }
   if (!state.roundIntro && !state.zooMode && !storySeen.has('synergy:6-5')) {
     for (const player of state.players) {
       if (player.skinHalves?.[0] === 6 && player.skinHalves[1] === 5 && player.satellites?.some(Boolean)) showSynergySignal(player, 'moonGrowth');
@@ -1990,25 +1994,26 @@ function finishRound(winner, breach = null) {
   state.running = false; state.matchScore[winner]++;
   if (state.mode === 'pvp' || winner === 0) state.sessionRoundWins++;
   const matchEnd = !state.zooMode && state.matchScore[winner] >= 2;
-  let newlyUnlockedSynergy = null;
   const title = document.querySelector('#curtain-title');
   title.textContent = 'Раунд завершен!'; title.classList.toggle('winner-red', winner === 1); title.classList.toggle('winner-blue', winner === 0);
   const nextLabel = document.querySelector('#curtain-continue');
   const campaignComplete = matchEnd && state.campaignWins[winner] + 1 >= 5;
   if (matchEnd) {
     state.matchWinner = winner; state.campaignWins[winner]++;
+  }
+  if (campaignComplete && (state.mode === 'pvp' || winner === 0)) {
     const synergy = planetSynergy(playerSkinHalves(state.players[winner]));
-    if ((state.mode === 'pvp' || winner === 0) && synergy && !career.synergies.includes(synergy.key)) {
+    if (synergy && !career.synergies.includes(synergy.key)) {
       career.synergies.push(synergy.key);
-      newlyUnlockedSynergy = synergy;
+      state.newlyUnlockedSynergy = synergy;
       try { localStorage.setItem(CAREER_KEY, JSON.stringify(career)); } catch {}
     }
-    state.newlyUnlockedSynergy = newlyUnlockedSynergy;
   }
   const nextCaption = matchEnd
     ? (campaignComplete ? 'Итог кампании' : 'Перепланетирование')
     : `Раунд ${state.matchScore[0] + state.matchScore[1] + 1}`;
   nextLabel.innerHTML = `${nextCaption}<span></span>`;
+  nextLabel.style.setProperty('--result-time', `${RESULT_MS}ms`);
   nextLabel.style.setProperty('--planet-color', matchEnd ? '#e4c36b' : winner === 0 ? '#69caff' : '#ff7770');
   const curtain = document.querySelector('#curtain'), resultPhase = matchEnd ? 'between' : 'round-result';
   curtain.classList.add('hidden'); state.phase = resultPhase;
@@ -2020,7 +2025,7 @@ function finishRound(winner, breach = null) {
     state.continueTimer = window.setTimeout(() => {
       if (state.phase === resultPhase) continueFromCurtain();
       else state.continueTimer = 0;
-    }, 1936);
+    }, RESULT_MS);
   }, breach ? BREACH_FOCUS_MS : 128);
 }
 
@@ -2048,9 +2053,6 @@ function startRewardPhase() {
 
 function showUpgradePhase(initial = false) {
   state.initialUpgradePhase = initial;
-  const story = document.querySelector('#upgrade-story'), unlocked = initial ? null : state.newlyUnlockedSynergy;
-  story.textContent = unlocked?.name || '';
-  story.classList.toggle('hidden', !unlocked);
   state.upgradeChoices = [null, null]; state.upgradeFocus = [0, 0]; state.upgradePrevious = [null, null];
   state.upgradeOffers = state.players.map((player, index) => {
     const winner = index === state.matchWinner;
@@ -2301,7 +2303,7 @@ function scheduleUpgradeStart() {
   state.startDuelTimer = window.setTimeout(() => {
     state.startDuelTimer = 0;
     if (!isPauseOpen()) startDuel();
-  }, 300);
+  }, 195);
 }
 
 function showMatchScore(reason, firstResult) {
@@ -2320,6 +2322,48 @@ function showMatchScore(reason, firstResult) {
   }
 }
 
+function renderMatchRewards(synergy, planets, difficulty, cards) {
+  const orbit = document.querySelector('#reward-orbit');
+  const caption = document.querySelector('#reward-caption');
+  const items = [];
+  if (synergy) items.push(['Синергия', synergy.name,
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="14" ry="6" transform="rotate(40 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="6" transform="rotate(-40 16 16)"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>']);
+  for (const skin of planets) {
+    const layer = skinHalfGroups[0].includes(ballSkins.indexOf(skin));
+    items.push([layer ? 'Внешний слой' : 'Ядро', skin.name,
+      `<i class="reward-body ${layer ? 'shell' : 'core'}" aria-hidden="true"></i>`]);
+  }
+  if (difficulty !== null) items.push(['Новый контакт', opponents[difficulty].name, constellations[difficulty]]);
+  for (const card of cards) items.push(['Улучшение', card.name, relicIcon(card.stat, card.id)]);
+
+  orbit.replaceChildren();
+  caption.replaceChildren();
+  orbit.parentElement.hidden = !items.length;
+  let active;
+  items.forEach(([kind, name, icon], index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', kind + ' ' + name);
+    button.setAttribute('aria-pressed', 'false');
+    button.style.setProperty('--arrival', Math.min(420, index * 55) + 'ms');
+    button.innerHTML = icon;
+    const select = () => {
+      if (active === button) return;
+      active?.setAttribute('aria-pressed', 'false');
+      active = button;
+      button.setAttribute('aria-pressed', 'true');
+      const label = document.createElement('small');
+      label.textContent = kind;
+      caption.replaceChildren(label, name);
+    };
+    button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') select(); });
+    button.addEventListener('focus', select);
+    button.addEventListener('click', select);
+    orbit.append(button);
+    if (!index) select();
+  });
+}
+
 function showEnding(winner, reason = 'match') {
   let unlockedDifficulty = null;
   let newlyUnlockedPlanets = [];
@@ -2336,18 +2380,14 @@ function showEnding(winner, reason = 'match') {
     const nextDifficulty = Math.min(aiDifficulties.length - 1, state.aiDifficulty + 1);
     if (nextDifficulty > (career.difficultyUnlocked || 0)) {
       career.difficultyUnlocked = nextDifficulty;
-      unlockedDifficulty = aiDifficulties[nextDifficulty].name;
+      unlockedDifficulty = nextDifficulty;
     }
   }
   try { localStorage.setItem(CAREER_KEY, JSON.stringify(career)); } catch {}
   const firstResult = !state.careerRecorded;
-  recordCareerSession();
-  const unlocks = document.querySelector('#session-skins');
-  const unlockedSynergy = state.newlyUnlockedSynergy;
-  if (unlockedSynergy) unlocks.insertAdjacentHTML('beforeend', `<span class="unlock-chip synergy-unlock"><b>СИНЕРГИЯ · ${unlockedSynergy.name}</b></span>`);
+  const cards = recordCareerSession();
+  renderMatchRewards(state.newlyUnlockedSynergy, newlyUnlockedPlanets, unlockedDifficulty, cards);
   state.newlyUnlockedSynergy = null;
-  if (newlyUnlockedPlanets.length) unlocks.insertAdjacentHTML('beforeend', newlyUnlockedPlanets.map(skin => `<span class="unlock-chip planet-unlock"><b>${skinHalfGroups[0].includes(ballSkins.indexOf(skin)) ? 'ВНЕШНИЙ СЛОЙ' : 'ЯДРО'} · ${skin.name}</b></span>`).join(''));
-  if (unlockedDifficulty) unlocks.insertAdjacentHTML('beforeend', `<span class="unlock-chip difficulty-unlock"><b>НОВЫЙ КОНТАКТ · ${unlockedDifficulty}</b></span>`);
   const p1 = winner === 0, localDuel = state.mode === 'pvp', surrendered = reason === 'surrender', winnerTitle = surrendered ? 'ПЛАНЕТЫ ОСТАНОВИЛИСЬ' : localDuel ? `ПОБЕДИЛА ${p1 ? 'СИНЯЯ' : 'КРАСНАЯ'} ПЛАНЕТА` : p1 ? 'ПЛАНЕТА ВЫЖИЛА' : 'ТВОЯ ПЛАНЕТА УНИЧТОЖЕНА';
   const ending = document.querySelector('#ending');
   ending.classList.remove('defeat', 'victory', 'result-red', 'result-blue', 'local-result', 'surrender'); void ending.offsetWidth;

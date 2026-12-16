@@ -45,7 +45,6 @@
           <span class="planet planet-blue"></span><span class="title-orbit"></span>
         </div>
         <h1>PLΛNETS</h1>
-        <p id="opening-lore" class="opening-lore"></p>
         <div class="mode-picks">
           <button class="mode-button mode-primary" data-mode="ai"><span class="mode-button-label">Дуэль с сущностью</span></button>
           <button class="mode-button" data-mode="pvp"><span class="mode-button-label">Локальная дуэль</span></button>
@@ -55,6 +54,17 @@
           <div class="career-progress-track" role="progressbar" aria-label="Планетарные открытия" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="career-progress-fill"></i></div>
           <button id="open-roster" class="roster-open" type="button">Смотреть открытия</button>
         </div>
+        <svg id="opening-lore" class="opening-lore" viewBox="0 0 360 102" role="img">
+          <defs>
+            <path id="map-outer" d="M12 30 Q165 106 348 22"/>
+            <path id="map-inner" d="M12 53 Q165 129 348 45"/>
+          </defs>
+          <path class="map-arc" d="M1 31 Q165 121 359 24"/>
+          <circle class="map-dot" cx="30" cy="45.4" r="3"/>
+          <circle class="map-vacancy" cx="325" cy="39.7" r="5"/>
+          <text text-anchor="middle"><textPath href="#map-outer" startOffset="50%"></textPath></text>
+          <text text-anchor="middle"><textPath href="#map-inner" startOffset="50%"></textPath></text>
+        </svg>
       </section>
 
       <section id="skins" class="screen skins-screen hidden">
@@ -142,7 +152,6 @@
 
       <section id="upgrade" class="screen upgrade-screen hidden">
         <header class="upgrade-head"><button id="upgrade-menu" class="back-button" aria-label="Пауза">×</button><span id="upgrade-context"></span><span></span></header>
-        <p id="upgrade-story" class="upgrade-story hidden" role="status"></p>
         <div class="upgrade-boards">
           <section class="upgrade-side upgrade-red" id="upgrade-side-two">
             <header><i></i><small id="upgrade-role-two"></small></header>
@@ -164,7 +173,10 @@
         <div class="ending-art" aria-hidden="true"><span></span></div>
         <h2 id="ending-title">Планета выжила</h2>
         <p id="ending-story" class="ending-story hidden"></p>
-        <div class="career-summary"><div class="career-xp"><span id="match-points" hidden></span><div class="career-xp-meter"><b id="session-level"></b><div class="career-xp-track" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="160"><i id="session-xp-fill"></i></div></div></div><div class="career-unlocks"><div id="session-relics" class="unlock-list"></div><div id="session-skins" class="unlock-list"></div></div></div>
+        <div class="career-summary"><div class="career-xp"><span id="match-points" hidden></span><div class="career-xp-meter"><b id="session-level"></b><div class="career-xp-track" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="160"><i id="session-xp-fill"></i></div></div></div><div class="career-unlocks" hidden>
+          <div id="reward-orbit" role="group" aria-label="Открытия матча"></div>
+          <div id="reward-caption" aria-live="polite"></div>
+        </div></div>
         <button id="play-again" class="mode-button mode-primary">Сразиться еще раз</button><button id="ending-menu" class="text-button">В меню</button>
       </section>
     </main>
