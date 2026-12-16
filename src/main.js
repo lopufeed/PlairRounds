@@ -1033,7 +1033,7 @@ function setOpeningServeAngle(angle) {
 
 function updateOpeningServeAim() {
   const player = state.players[state.serveOwner], ball = state.serveBall;
-  if (!player || !ball || state.roundIntro <= 0) return;
+  if (!player || !ball || ball.serveTimer <= 0 || state.roundIntro <= 0) return;
   const approach = Math.max(0, Math.min(1, (250 - Math.abs(player.y - ball.y)) / 190));
   const horizontal = Math.max(-.58, Math.min(.58, (ball.x - player.x) / 84 * approach));
   setOpeningServeAngle(Math.asin(horizontal));
@@ -1123,7 +1123,7 @@ function returnBall(ball, player, contact) {
   const reach = radius + collisionShotRadius(ball) + 2;
   ball.x = player.x + Math.cos(exitAngle) * reach;
   ball.y = player.y + Math.sin(exitAngle) * reach;
-  ball.ignorePlayer = player.index; ball.ignoreTimer = .16;
+  ball.releasedBy = player.index;
   player.passFlash = hitFromBehind ? .34 : 0;
   player.passAngle = exitAngle;
   player.bonusSpeed = 0; player.bonusPower = 0; player.facingAngle = player.index ? Math.PI / 2 : -Math.PI / 2;
@@ -1131,7 +1131,6 @@ function returnBall(ball, player, contact) {
   contactCue(contact, color, hitFromBehind ? .3 : .19, hitFromBehind ? 'pass' : 'return');
   if (hitFromBehind) burst(ball.x, ball.y, color, 8);
   state.shake = Math.max(state.shake, hitFromBehind ? 3 : 1.7);
-  hitStop(hitFromBehind ? 25 : 15);
   state.kickAngle = Math.atan2(ball.vy, ball.vx);
   state.kickAge = 0;
   sound('planetHit', player.index); vibrate(hitFromBehind ? 12 : 8);
@@ -1152,6 +1151,7 @@ function attuneBall(ball, owner, transferBoost = true) {
   }
   ball.shotScale = sizeScale; ball.baseRadius = Math.max(8, 9 + s.shotSize * .55) * sizeScale;
   ball.radius = Math.min(30, Math.max(5, ball.baseRadius));
+  ball.releasedBy = null;
   ball.owner = owner; ball.phase = s.phase; ball.pierce = s.pierce;
   ball.midGrowth = s.midGrowth; ball.cometTrail = s.cometTrail; ball.cometTimer = 0;
   ball.shotSize = s.shotSize;
@@ -1308,6 +1308,11 @@ function firstBodyContact(ball, startX, startY, frameFraction) {
         if (distanceSquared <= reach ** 2) return;
         ball.piercedPlayer = null;
       }
+      // A moving planet can overtake its own return. Re-arm only after a clear gap.
+      if (ball.releasedBy === player.index) {
+        if (distanceSquared <= (reach + 4) ** 2) return;
+        ball.releasedBy = null;
+      }
       const leaving = x * dx + y * dy >= 0;
       const justDeflected = player.index === ball.ignorePlayer && ball.ignoreTimer > 0;
       if (leaving && (justDeflected || player.index === ball.owner) && distanceSquared <= (reach + 3) ** 2) return;
@@ -1385,7 +1390,7 @@ function interceptWithGuard(ball, contact, travelTime) {
   ball.x = x + nx * (ball.radius + 2); ball.y = y + ny * (ball.radius + 2);
   ball.trail = [];
   contactCue(contact, protectedMoon ? '#ffe19a' : broken ? '#f5e8c7' : color, broken ? .32 : .22, broken ? 'break' : 'guard');
-  hitStop(broken ? 30 : 20);
+  if (broken) hitStop(6);
   state.shake = Math.max(state.shake, broken ? 2.4 : 1.2);
   sound('block', player.index);
 }
@@ -1529,7 +1534,7 @@ function update(dt, raw, now) {
         const blastRadius = 62 + Math.max(ball.clashBlast || 0, other.clashBlast || 0) * 12;
         state.shotImpacts.push({ x, y, angle: Math.atan2(dy, dx), life: .44, max: .44, explosion: 1, blastRadius });
         state.slowFields.push({ owner: explosiveOwner, x, y, radius: blastRadius * .82, life: 1.25, maxLife: 1.25, phase: 0, comet: true });
-        state.shake = Math.max(state.shake, 8); hitStop(70); burst(x, y, '#fff', 30); sound('block', ball.owner);
+        state.shake = Math.max(state.shake, 8); hitStop(12); burst(x, y, '#fff', 30); sound('block', ball.owner);
         const losingBall = explosiveOwner === ball.owner ? other : ball;
         const removedAt = state.shots.indexOf(losingBall);
         if (removedAt >= 0) {
@@ -1538,9 +1543,10 @@ function update(dt, raw, now) {
         }
         if (losingBall === ball) { ballsCollided = true; break; }
       } else {
+        ball.releasedBy = other.releasedBy = null;
         ball.vx -= relative * nx; ball.vy -= relative * ny;
         other.vx += relative * nx; other.vy += relative * ny;
-        burst(x, y, '#fff', 5); hitStop(14); sound('block', ball.owner);
+        burst(x, y, '#fff', 5); sound('block', ball.owner);
       }
       ballsCollided = true; break;
     }
@@ -1587,7 +1593,7 @@ function update(dt, raw, now) {
           ball.vx += Math.sign(ball.x - target.x || 1) * 45;
           attuneBall(ball, target.index); ball.ignorePlayer = target.index; ball.ignoreTimer = .14; ball.trail = [];
           burst(ball.x, ball.y, target.index ? '#ff7770' : '#69caff', 10);
-          hitStop(22.5); sound('block', target.index);
+          sound('block', target.index);
           grantDeflectionEffects(target);
           trail.length = 0; target.guardTrailCooldown = guardTrailRecovery;
           blocked = true; break;
@@ -1614,7 +1620,7 @@ function update(dt, raw, now) {
       ball.vx = Math.cos(normal) * speed + (point.x < W / 2 ? 35 : -35); ball.vy = side * Math.max(180, Math.abs(Math.sin(normal) * speed));
       grantDeflectionEffects(state.players[point.owner]);
       attuneBall(ball, point.owner); ball.ignorePlayer = point.owner; ball.ignoreTimer = .16; ball.trail = [];
-      burst(point.x, point.y, point.owner ? '#ff7770' : '#69caff', 19); hitStop(37.5); sound('block', point.owner);
+      burst(point.x, point.y, point.owner ? '#ff7770' : '#69caff', 19); hitStop(6); sound('block', point.owner);
       state.blockNodes.splice(pointIndex, 1); blockedByPoint = true; break;
     }
     if (blockedByPoint) continue;
@@ -1641,6 +1647,7 @@ function update(dt, raw, now) {
       continue;
     }
     if (reachesWall) {
+      // A side wall can be touching the planet too. Don't re-arm a wedged return.
       ball.vx *= -1;
       ball.wallBounces = (ball.wallBounces || 0) + 1;
       const owner = state.players[ball.owner];
@@ -1677,7 +1684,6 @@ function update(dt, raw, now) {
         ball.x = Math.max(28 + ball.radius, Math.min(W - 28 - ball.radius, impactX));
         ball.y = reboundY(defender, ball.radius); ball.ignorePlayer = defender.index; ball.ignoreTimer = .22; ball.trail = [];
         contactCue({ x: impactX, y: shieldY(defender) }, '#f5e8c7', .22, 'plate');
-        hitStop(22.5);
         sound('block', defender.index);
       } else if (guardSlot >= 0) {
         grantDeflectionEffects(defender);
@@ -1710,7 +1716,7 @@ function update(dt, raw, now) {
         const shattered = !defender.shieldBars[guardSlot];
         const tint = strongHit ? '#fff2bc' : defender.index ? '#ff7770' : '#69caff';
         contactCue({ x: impactX, y: shieldY(defender) }, tint, shattered ? .28 : .18, shattered ? 'fracture' : 'plate');
-        hitStop(shattered ? 32.5 : 17.5);
+        if (shattered) hitStop(6);
         sound('block', defender.index);
       } else if (defender.armor > 0) {
         if (ball.pierce <= 0) grantDeflectionEffects(defender);

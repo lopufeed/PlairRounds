@@ -516,7 +516,7 @@ body:after{background-image:radial-gradient(ellipse 35vw 68vh at 50% 50%,transpa
 #ending.victory:before{z-index:0;opacity:.78;background:radial-gradient(ellipse at 72% 42%,#e9bb6240,transparent 34%),radial-gradient(ellipse at 82% 52%,#4d9ab02c,transparent 55%),linear-gradient(138deg,transparent 28%,#d7b45c0a 28.1% 28.4%,transparent 28.6%);animation:victory-bloom 4.8s ease-in-out infinite}
 #ending.victory:after{z-index:0;opacity:.42;background:repeating-radial-gradient(ellipse at 74% 45%,transparent 0 54px,#d9c28a18 55px 56px,transparent 57px 96px);animation:victory-orbits 38s linear infinite}
 #ending.victory>*{position:relative;z-index:1}
-#ending.victory .ending-art{z-index:0;border-color:#dfc88373;animation:victory-art 8s linear infinite}
+#ending.victory .ending-art{z-index:0;border-color:#dfc88373}
 #ending.victory .ending-art:before{border-color:#dfc88358}
 #ending.victory .ending-art:after{background:radial-gradient(circle at 34% 30%,#fff0af,#d2a74d 58%,#806333);box-shadow:0 0 45px #e8c96b65}
 #ending.victory .ending-art span{border-color:#dfc88355}
@@ -527,7 +527,12 @@ body:after{background-image:radial-gradient(ellipse 35vw 68vh at 50% 50%,transpa
 #ending.victory .career-xp-track{border-color:#dfc88362;background:#ffffff12}
 @keyframes victory-bloom{0%,100%{filter:brightness(.88);opacity:.58}50%{filter:brightness(1.2);opacity:.95}}
 @keyframes victory-orbits{to{transform:rotate(360deg)}}
-@keyframes victory-art{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:no-preference){
+  #ending .ending-art{animation:ending-drift 4.2s ease-in-out infinite alternate}
+  #ending.victory .ending-art span{animation:ending-orbit 18s linear infinite}
+}
+@keyframes ending-drift{from{translate:-3% 1%}to{translate:3% -1%}}
+@keyframes ending-orbit{to{rotate:1turn}}
 @keyframes victory-title{0%{opacity:0;transform:translateY(14px) scale(.94);filter:blur(5px)}72%{opacity:1;transform:translateY(-2px) scale(1.02);filter:none}100%{transform:none}}
 @keyframes level-up-impact{0%{opacity:0;transform:translateY(5px) scale(.85);text-shadow:0 0 0 transparent}60%{opacity:1;transform:translateY(-1px) scale(1.08);text-shadow:0 0 18px #f0ca72b0}100%{transform:none;text-shadow:0 0 8px #f0ca7250}}
 @media(max-width:560px){.career-xp-level{font-size:.46rem}.career-xp-level b{font-size:.58rem}.career-xp-progress{font-size:.44rem}#ending.victory .ending-screen{padding:24px}}
@@ -1101,10 +1106,7 @@ body:after{background-image:radial-gradient(circle at 8% 22%,transparent 0 9px,#
 .round-intro strong{padding:.28em .16em .16em;line-height:1}
 
 /* Surrender is a pause in the duel; let its planet drift back and forth without snapping. */
-#ending.surrender .ending-art{animation:none}
-#ending.surrender .ending-art:after{background:radial-gradient(circle at 34% 30%,#ffe5a2,#c99a4b 62%,#775d33);box-shadow:0 0 42px #e8c96b55;animation:surrender-planet-return 7.2s ease-in-out infinite}
-@keyframes surrender-planet-return{0%,100%{transform:translate3d(-16px,2px,0) scale(.98)}50%{transform:translate3d(16px,-2px,0) scale(1.02)}}
-@media(prefers-reduced-motion:reduce){#ending.surrender .ending-art:after{animation:none}}
+#ending.surrender .ending-art:after{background:radial-gradient(circle at 34% 30%,#ffe5a2,#c99a4b 62%,#775d33);box-shadow:0 0 42px #e8c96b55}
 
 /* Gnocchi is reserved for descriptive copy; display and section titles keep the established faces. */
 .relic-card p,
@@ -2020,6 +2022,7 @@ body:after{opacity:.24;animation:none}
   fill: currentColor;
 }
 #opening-lore .map-arc { fill: none; stroke: currentColor; stroke-width: .7; opacity: .45; }
+#menu:not(.first-world-returned) #opening-lore .map-arc { stroke-dasharray: 87 10 3; }
 #opening-lore .map-vacancy { fill: none; stroke: #913f2d; stroke-width: 1; stroke-dasharray: 2 2; }
 #opening-lore text:last-child { fill: #883f31; }
 #menu.first-world-returned .map-vacancy { fill: #913f2d; stroke: none; }
