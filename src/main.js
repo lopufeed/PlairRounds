@@ -1,4 +1,5 @@
 import './style.css';
+import { openingText, planetThemes, planetLore, synergyLore, entityLore } from './narrative.js';
 
 let W = 640;
 let H = 900;
@@ -24,40 +25,40 @@ const ballSkins = [
 const BASE_MOVE_SPEED = 500;
 const LIGHT_ORBIT_SPEED_RATE = .15;
 const relics = [
-  { id: 'swiftmove', branch: 'control', name: 'Горизонтальный разгон', text: 'Планета быстрее движется влево и вправо', stat: 'moveSpeedX', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
-  { id: 'verticaldrive', branch: 'control', name: 'Вертикальный разгон', text: 'Планета быстрее движется вверх и вниз', stat: 'moveSpeedY', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
+  { id: 'swiftmove', branch: 'control', name: 'Боковая тяга', text: 'Планета быстрее движется влево и вправо', stat: 'moveSpeedX', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
+  { id: 'verticaldrive', branch: 'control', name: 'Осевая тяга', text: 'Планета быстрее движется вверх и вниз', stat: 'moveSpeedY', value: BASE_MOVE_SPEED * .15, maxLevel: 3 },
   { id: 'smallbody', branch: 'control', name: 'Лёгкая орбита', text: 'Уменьшает планету и увеличивает её общую скорость', stat: 'smallBody', value: 1, maxLevel: 2 },
-  { id: 'chargerate', branch: 'control', name: 'Усиленное отбивание', text: 'Астероид после отбивания летит быстрее на 20%', stat: 'impact', value: .2, maxLevel: 3 },
-  { id: 'resonance', branch: 'control', name: 'Массивное ядро', text: 'Немного увеличивает планету', stat: 'planetSize', value: 3, maxLevel: 3 },
-  { id: 'massivebody', branch: 'control', name: 'Колоссальное ядро', text: 'Сильно увеличивает планету, но замедляет её', stat: 'planetSize', value: 10, maxLevel: 2, penalty: { stat: 'moveSpeed', value: -BASE_MOVE_SPEED * .15 } },
+  { id: 'chargerate', branch: 'control', name: 'Упругий удар', text: 'Астероид после отбивания летит быстрее на 20%', stat: 'impact', value: .2, maxLevel: 3 },
+  { id: 'resonance', branch: 'control', name: 'Рост планеты', text: 'Немного увеличивает планету', stat: 'planetSize', value: 3, maxLevel: 3 },
+  { id: 'massivebody', branch: 'control', name: 'Красный гигант', text: 'Сильно увеличивает планету, но замедляет её', stat: 'planetSize', value: 10, maxLevel: 2, penalty: { stat: 'moveSpeed', value: -BASE_MOVE_SPEED * .15 } },
   { id: 'satellite', branch: 'control', name: 'Луна-хранитель', text: 'Добавляет луну, которая перехватывает астероиды', stat: 'satellites', value: 1, maxLevel: 2 },
   { id: 'moonmass', branch: 'control', name: 'Массивные луны', text: 'Увеличивает луны и радиус их перехвата', stat: 'satelliteSize', value: 2, maxLevel: 2, requires: 'satellite' },
   { id: 'moonreturn', branch: 'control', name: 'Возврат луны', text: 'Луны быстрее восстанавливаются после разрушения', stat: 'satelliteRegen', value: 1, maxLevel: 2, requires: 'satellite' },
   { id: 'twinmoon', branch: 'control', name: 'Лунная стража', text: 'Луны быстрее вращаются и ловят ещё один астероид', stat: 'orbitSpeed', value: .5, secondaryStat: 'satelliteIntercept', secondaryValue: 1, maxLevel: 2, requires: 'satellite' },
-  { id: 'orbitglass', branch: 'control', name: 'Притяжение луны', text: 'Луны дальше от планеты и тянутся к астероидам', stat: 'orbitRadius', value: 12, secondaryStat: 'moonAttraction', secondaryValue: .22, maxLevel: 2, requires: 'satellite' },
-  { id: 'bigshot', branch: 'attack', name: 'Тяжесть света', text: 'Увеличивает астероид и его урон по слоям защитных пластин', stat: 'shotSize', value: 5, maxLevel: 3 },
-  { id: 'kineticdrive', branch: 'attack', name: 'Кинетический разгон', text: 'Астероиды быстрее вылетают при запуске', stat: 'launchRate', value: .05, maxLevel: 3 },
+  { id: 'orbitglass', branch: 'control', name: 'Луны-ловцы', text: 'Луны уходят дальше и тянутся к астероидам', stat: 'orbitRadius', value: 12, secondaryStat: 'moonAttraction', secondaryValue: .22, maxLevel: 2, requires: 'satellite' },
+  { id: 'bigshot', branch: 'attack', name: 'Тяжёлый астероид', text: 'Делает астероид крупнее и усиливает его удар', stat: 'shotSize', value: 5, maxLevel: 3 },
+  { id: 'kineticdrive', branch: 'attack', name: 'Стартовый импульс', text: 'Астероиды быстрее вылетают при запуске', stat: 'launchRate', value: .05, maxLevel: 3 },
   { id: 'ricochet', branch: 'attack', name: 'Закон отражения', text: 'Каждый отскок от стен ускоряет астероид', stat: 'bounce', value: 2, maxLevel: 3 },
-  { id: 'midgrowth', branch: 'attack', name: 'Убывающий астероид', text: 'Астероид постепенно уменьшается в полёте', stat: 'midGrowth', value: .25, maxLevel: 2 },
+  { id: 'midgrowth', branch: 'attack', name: 'Сгорание', text: 'Астероид постепенно уменьшается в полёте', stat: 'midGrowth', value: .25, maxLevel: 2 },
   { id: 'comet', branch: 'effects', name: 'Хвост кометы', text: 'На чужой стороне астероид оставляет замедляющий след', stat: 'cometTrail', value: 1, maxLevel: 3 },
-  { id: 'coldfront', branch: 'effects', name: 'Гравитационный конус', text: 'Твоя планета создаёт замедляющий соперника гравиконус', stat: 'chillAura', value: 1, maxLevel: 3 },
-  { id: 'clashblast', branch: 'effects', name: 'Сверхновая', text: 'Столкновение астероидов вызывает взрыв и оставляет зону замедления', stat: 'clashBlast', value: 1, maxLevel: 3 },
-  { id: 'rearplates', branch: 'defense', name: 'Широкий заслон', text: 'Увеличивает длину защитных стенок', stat: 'barrierWidth', value: 20, maxLevel: 3 },
+  { id: 'coldfront', branch: 'effects', name: 'Гравитационный конус', text: 'Конус перед планетой замедляет соперника', stat: 'chillAura', value: 1, maxLevel: 3 },
+  { id: 'clashblast', branch: 'effects', name: 'Сверхновая', text: 'При столкновении астероидов взрыв замедляет планеты', stat: 'clashBlast', value: 1, maxLevel: 3 },
+  { id: 'rearplates', branch: 'defense', name: 'Широкие пластины', text: 'Защитные пластины становятся длиннее', stat: 'barrierWidth', value: 20, maxLevel: 3 },
   { id: 'cornerguards', branch: 'defense', name: 'Краевая защита', text: 'Ставит два неразрушимых уголка по краям защиты', stat: 'cornerGuards', value: 1, maxLevel: 3 },
   { id: 'platelayers', branch: 'defense', name: 'Слоистый заслон', text: 'Даёт пластинам второй слой, но сужает их и замедляет восстановление', stat: 'plateLayers', value: 1, maxLevel: 2 },
-  { id: 'ironcore', branch: 'defense', name: 'Железное ядро', text: 'Защитные стенки сильнее ускоряют отбитый астероид', stat: 'reflect', value: 1, maxLevel: 3 },
+  { id: 'ironcore', branch: 'defense', name: 'Отражатель', text: 'Пластины ускоряют отбитый астероид', stat: 'reflect', value: 1, maxLevel: 3 },
   { id: 'lastlight', branch: 'defense', name: 'Последний свет', text: 'Чем меньше пластин, тем сильнее твоё отражение астероида', stat: 'lastLight', value: .25, maxLevel: 3 },
   { id: 'shieldslow', branch: 'defense', name: 'Тормозящий заслон', text: 'Защитная пластина замедляет отбитый астероид', stat: 'shieldSlow', value: .15, maxLevel: 3 },
-  { id: 'wallcounter', branch: 'attack', name: 'Ответный ремонт', text: 'Попадание в заслон соперника восстанавливает слой твоей защиты', stat: 'wallCounter', value: 1, maxLevel: 3 },
+  { id: 'wallcounter', branch: 'attack', name: 'Обратная связь', text: 'Попадание в заслон соперника восстанавливает слой твоей защиты', stat: 'wallCounter', value: 1, maxLevel: 3 },
   { id: 'sourcerepair', branch: 'defense', name: 'Живой заслон', text: 'Создание астероида восстанавливает слой защиты', stat: 'sourceRepair', value: 1, maxLevel: 3 },
-  { id: 'blockpoints', branch: 'defense', name: 'Точки перехвата', text: 'Открывает генераторы точек перехвата. Подлети к точке для зарядки', stat: 'blockNodeChance', value: .2, maxLevel: 3 },
-  { id: 'blocksize', branch: 'defense', name: 'Укреплённые точки', text: 'Увеличивает размер защитных точек перехвата', stat: 'blockNodeSize', value: 1, maxLevel: 3, requires: 'blockpoints' },
+  { id: 'blockpoints', branch: 'defense', name: 'Узлы перехвата', text: 'Подлети к узлу, чтобы зарядить защитный блок', stat: 'blockNodeChance', value: .2, maxLevel: 3 },
+  { id: 'blocksize', branch: 'defense', name: 'Широкий перехват', text: 'Защитные блоки становятся шире', stat: 'blockNodeSize', value: 1, maxLevel: 3, requires: 'blockpoints' },
   { id: 'guardtrail', branch: 'defense', name: 'След хранителя', text: 'След от движения отбивает астероид и ненадолго гаснет', stat: 'guardTrail', value: 1, maxLevel: 3 },
-  { id: 'deflectgrowth', branch: 'defense', name: 'Приливная броня', text: 'Отбивания ненадолго увеличивают планету. Рост складывается', stat: 'deflectGrowth', value: 5, maxLevel: 3 },
-  { id: 'nodeexpansion', branch: 'spawn', name: 'Частые источники', text: 'Точки создания астероидов появляются чаще', stat: 'nodeChance', value: .2, maxLevel: 3 },
+  { id: 'deflectgrowth', branch: 'defense', name: 'Приливная броня', text: 'Каждый удар ненадолго увеличивает планету', stat: 'deflectGrowth', value: 5, maxLevel: 3 },
+  { id: 'nodeexpansion', branch: 'spawn', name: 'Частые источники', text: 'Источники астероидов появляются чаще', stat: 'nodeChance', value: .2, maxLevel: 3 },
   { id: 'deflectsource', branch: 'spawn', name: 'Эхо отбивания', text: 'Каждые 6 отбиваний дают один источник астероида', stat: 'deflectSource', value: 1, maxLevel: 3 },
-  { id: 'nodeslots', branch: 'spawn', name: 'Дополнительный источник', text: 'Источник остаётся после запуска с шансом 25%', stat: 'persistentSourceChance', value: .25, maxLevel: 3, requires: 'nodeexpansion' },
-  { id: 'nodecharge', branch: 'spawn', name: 'Быстрый отклик', text: 'Быстрее заряжает источник астероида рядом с планетой', stat: 'nodeCharge', value: .22, maxLevel: 3 },
+  { id: 'nodeslots', branch: 'spawn', name: 'Второе зажигание', text: 'Источник остаётся после запуска с шансом 25%', stat: 'persistentSourceChance', value: .25, maxLevel: 3, requires: 'nodeexpansion' },
+  { id: 'nodecharge', branch: 'spawn', name: 'Быстрый отклик', text: 'Рядом с планетой источник заряжается быстрее', stat: 'nodeCharge', value: .22, maxLevel: 3 },
   { id: 'fastplanet', branch: 'spawn', name: 'Разгон источника', text: 'Увеличивает начальную скорость астероидов из источников', stat: 'nodeShotRate', value: .15, maxLevel: 3 }
 ];
 const relicBranches = [
@@ -67,45 +68,46 @@ const relicBranches = [
 ];
 const relicById = new Map(relics.map(card => [card.id, card]));
 const relicUpgradeTexts = {
-  swiftmove: (rank, card) => `К базовой скорости по горизонтали +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
-  verticaldrive: (rank, card) => `К базовой скорости по вертикали +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
+  swiftmove: (rank, card) => `Скорость влево и вправо +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
+  verticaldrive: (rank, card) => `Скорость вверх и вниз +${asPercent(rank * card.value / BASE_MOVE_SPEED)}`,
   smallbody: rank => `Планета меньше и быстрее на ${asPercent(rank * LIGHT_ORBIT_SPEED_RATE)}`,
-  chargerate: rank => `Бонус к скорости после отбивания +${rank * 20}%`,
-  resonance: (rank, card) => `Радиус планеты +${rank * card.value} ед`,
+  chargerate: rank => `Скорость после отбивания +${rank * 20}%`,
+  resonance: rank => `Планета крупнее на ${fivePercent(rank * 3 / 19)}`,
   massivebody: (rank, card) => `Планета крупнее, базовая скорость −${asPercent(-rank * card.penalty.value / BASE_MOVE_SPEED)}`,
   satellite: rank => `Луны для перехвата +${rank}`,
-  moonmass: (rank, card) => `Радиус каждой луны +${rank * card.value} ед`,
+  moonmass: rank => `Луны крупнее на ${fivePercent(rank * 2 / 6)}`,
   moonreturn: rank => `Луны быстрее восстанавливаются после разрушения: ${formatRelicNumber(lunarRecoveryTime(rank))} с`,
-  twinmoon: rank => `Луны вращаются на ${rank * 30}% быстрее. Каждый спутник выдерживает до ${1 + Math.min(2, rank)} ударов`,
-  orbitglass: (rank, card) => `Орбита лун +${rank * card.value} ед. Они сильнее тянутся к вражеским астероидам`,
-  bigshot: (rank, card) => `Астероид крупнее. Снимает до ${plateDamage(rank * card.value)} слоёв за удар по пластине`,
-  kineticdrive: () => 'Астероиды быстрее вылетают при запуске',
+  twinmoon: rank => `Вращение лун +${rank * 30}%. Каждая выдержит ${1 + Math.min(2, rank)} удара`,
+  orbitglass: rank => `Луны дальше от планеты на ${fivePercent(rank * 12 / 54)}. Сильнее тянутся к астероидам`,
+  bigshot: rank => `Размер астероида увеличен на ${fivePercent(rank * 5 / 18)}`,
+  kineticdrive: (rank, card) => `Скорость при запуске +${asPercent(rank * card.value)}`,
   ricochet: rank => `Бонус за отскок от стены +${Math.round(ricochetRate(rank * 2) * 100)}% к скорости`,
-  midgrowth: () => 'Твой астероид уменьшается по мере дальности полёта',
+  midgrowth: () => 'Чем дальше летит астероид, тем он меньше',
   comet: rank => `Замедляющий след шире и держится ${formatRelicNumber(cometFieldDuration(rank))} с`,
-  coldfront: rank => `Твоя планета создаёт замедляющий соперника гравиконус: −${formatRelicNumber(100 * (1 - chillSpeedMultiplier(rank)))}% скорости`,
-  clashblast: rank => `Взрыв охватывает радиус ${62 + Math.min(3, rank) * 12} ед при столкновении астероидов`,
-  rearplates: (rank, card) => `Длина каждой пластины до +${Math.min(100, rank * card.value)} ед, если есть место`,
-  cornerguards: rank => `Уголки закрывают ещё ${Math.min(3, rank) * 12} ед у каждого края`,
+  coldfront: rank => `В конусе перед тобой соперник замедляется на ${formatRelicNumber(100 * (1 - chillSpeedMultiplier(rank)))}%`,
+  clashblast: rank => `Радиус взрыва при столкновении больше на ${fivePercent(Math.min(3, rank) * 12 / 62)}`,
+  rearplates: (rank, card) => `Пластины длиннее на ${fivePercent(Math.min(100, rank * card.value) / 120)}`,
+  cornerguards: rank => `Уголки защиты крупнее на ${fivePercent(Math.min(3, rank) * 11 / 18)}`,
   platelayers: rank => `Слоёв: ${1 + Math.min(2, rank)}. Длина −${layerWidthPenalty(rank) * 100}%, восстановление +${formatRelicNumber(layerRecoveryPenalty(rank))} с`,
   ironcore: rank => `При отскоке от пластины скорость вперёд +${Math.round(plateReflectRate(rank) * 100)}%`,
-  lastlight: (rank, card) => `Чем меньше пластин, тем сильнее твоё отражение астероида: +${asPercent(rank * card.value)} за утраченную пластину`,
+  lastlight: (rank, card) => `Чем меньше пластин, тем быстрее отскок. До +${asPercent(rank * card.value)}`,
   shieldslow: (rank, card) => `Пластины снижают скорость отбитого астероида на ${Math.round(Math.min(.5, rank * card.value) * 100)}%`,
-  wallcounter: rank => `Удар в чужую пластину чинит до ${Math.min(3, rank)} слоёв твоих`,
+  wallcounter: rank => `Удар по чужой защите чинит ${rank === 1 ? "один слой" : rank + " слоя"} твоей`,
   sourcerepair: rank => `Создание астероида восстанавливает ${Math.min(3, rank)} слой${rank === 1 ? '' : 'а'} защиты`,
   blockpoints: (rank, card) => `Генераторы защиты: ${Math.round(Math.min(.75, rank * card.value) * 100)}% за попытку`,
-  blocksize: rank => `Размер точки перехвата: ${34 + Math.min(3, rank) * 8}×${18 + Math.min(3, rank) * 4} ед`,
+  blocksize: rank => `Точки перехвата крупнее на ${fivePercent(Math.min(3, rank) * 8 / 34)}`,
   guardtrail: rank => `След шире и держится ${formatRelicNumber(guardTrailLifetime(rank))} с. Гаснет после отбивания`,
-  deflectgrowth: (rank, card) => `Отбивание на время увеличивает радиус на ${Math.min(15, rank * card.value)} ед. Рост складывается`,
-  nodeexpansion: (rank, card) => `Базовый шанс источника за попытку +${Math.round(Math.min(.8, rank * card.value) * 100)} п. п.`,
-  deflectsource: rank => `Каждые ${deflectSourceThreshold(rank)} отбиваний дают один источник астероида`,
+  deflectgrowth: (rank, card) => `Отбивание временно увеличивает планету на ${fivePercent(Math.min(15, rank * card.value) / 19)}. Эффект складывается`,
+  nodeexpansion: (rank, card) => `Базовый шанс источника растёт до ${formatRelicNumber(sourceChance(rank * card.value, 1) * 100)}%`,
+  deflectsource: rank => `После ${deflectSourceThreshold(rank)} отбиваний появляется источник`,
   nodeslots: rank => `Источник остаётся после запуска с шансом ${[0, 25, 50, 80][Math.min(3, rank)]}%`,
-  nodecharge: (rank, card) => `Быстрее заряжает источник астероида рядом с планетой: +${Math.round(Math.min(.66, rank * card.value) / .55 * 100)}%`,
+  nodecharge: (rank, card) => `Рядом с планетой источник заряжается на ${Math.round(Math.min(.66, rank * card.value) / .55 * 100)}% быстрее`,
   fastplanet: (rank, card) => `Начальная скорость астероидов из источников +${asPercent(rank * card.value)}`
 };
 
 const formatRelicNumber = value => Number(value.toFixed(2)).toLocaleString('ru-RU');
 const asPercent = rate => `${Math.round(rate * 100)}%`;
+const fivePercent = rate => `${Math.round(rate * 20) * 5}%`;
 const lunarRecoveryTime = rank => Math.max(3.5, 10 - Math.min(2, rank) * 3.25);
 const cometFieldDuration = rank => 1.1 + Math.min(3, rank) * .42;
 const layerRecoveryPenalty = rank => Math.min(2, rank) * 1.75;
@@ -122,6 +124,7 @@ const chillConeHalfAngle = rank => .52 + Math.max(0, rank - 1) * .06;
 const deflectSourceThreshold = rank => Math.max(4, 7 - Math.floor(rank));
 const plateDamage = shotSize => Math.max(1, Math.floor(shotSize / 5) + 1);
 
+function sourceChance(bonus, multiplier) { return Math.min(.9, (.084 + bonus) * multiplier) * .5; }
 const percentageRelics = new Set(['swiftmove', 'verticaldrive', 'smallbody', 'massivebody', 'kineticdrive', 'lastlight', 'fastplanet', 'chargerate', 'twinmoon', 'ricochet', 'midgrowth', 'coldfront', 'platelayers', 'ironcore', 'shieldslow', 'blockpoints', 'nodeexpansion', 'nodecharge', 'nodeslots']);
 function relicDescription(card, rank) {
   return rank > 1 || (rank === 1 && percentageRelics.has(card.id)) ? relicUpgradeTexts[card.id](rank, card) : card.text;
@@ -129,12 +132,16 @@ function relicDescription(card, rank) {
 const MAX_PLAYER_LEVEL = 15;
 const XP_PER_LEVEL = 160;
 const aiDifficulties = [
-  { name: 'СТРАННИК', reaction: 1.65, prediction: .68, error: .13 },
-  { name: 'ЗВЁЗДНЫЙ СТРАЖ', reaction: 2.6, prediction: .84, error: .085 },
-  { name: 'КАРАТЕЛЬ МИРОВ', reaction: 3.8, prediction: 1, error: .045 },
-  { name: 'СИНГУЛЯРНОСТЬ', reaction: 5.4, prediction: 1.12, error: .018 }
+  { name: 'СТРАННИК', style: 'wander', reaction: 1.65, prediction: .68, error: .13 },
+  { name: 'ЗВЁЗДНЫЙ СТРАЖ', style: 'watch', reaction: 2.6, prediction: .84, error: .085 },
+  { name: 'КАРАТЕЛЬ МИРОВ', style: 'hunt', reaction: 4.5, prediction: 1, error: .027 },
+  { name: 'СИНГУЛЯРНОСТЬ', style: 'fold', reaction: 5.4, prediction: 1.12, error: .018 }
 ];
-const aiDifficultyContactNames = ['СО СТРАННИКОМ', 'СО ЗВЁЗДНЫМ СТРАЖЕМ', 'С КАРАТЕЛЕМ МИРОВ', 'С СИНГУЛЯРНОСТЬЮ'];
+// The original four opponents alone define the save-key rank and END.
+const echoIndex = aiDifficulties.length;
+const opponents = [...aiDifficulties, { name: 'ЭХО', style: 'echo', reaction: 5.8, prediction: 1, error: .016 }];
+const isEchoMatch = () => state.mode === 'ai' && state.aiDifficulty === echoIndex && !state.zooMode;
+const aiDifficultyContactNames = ['СО СТРАННИКОМ', 'СО ЗВЁЗДНЫМ СТРАЖЕМ', 'С КАРАТЕЛЕМ МИРОВ', 'С СИНГУЛЯРНОСТЬЮ', 'С ЭХОМ'];
 const aiDifficultyContactLabel = index => `<span>УСТАНОВИТЬ КОНТАКТ</span> <strong>${aiDifficultyContactNames[index]}</strong>`;
 const relicUnlockLevels = {
   swiftmove: 1, verticaldrive: 1, nodeexpansion: 1, bigshot: 1, satellite: 1,
@@ -211,9 +218,50 @@ function showUniverseKeyStatus(message, success = false) {
   const status = document.querySelector('#universe-key-status');
   status.textContent = message; status.classList.toggle('is-success', success);
 }
+// The transmissions sit outside the range of all 230 career keys.
+const transmissions = [
+  { wins: 1, code: 'ARC', clue: 'Странник оставил на карте три звезды. Читай слева направо', track: 'A · R · C' },
+  { wins: 2, code: 'SUN', clue: 'Страж читал карту с обратной стороны', track: 'N · U · S' },
+  { wins: 4, code: 'ORB', clue: 'Каратель вычеркнул каждую вторую букву. Повтори его ход', track: 'O S R U B N' }
+];
+function transmissionStage() {
+  const next = transmissions.findIndex((_, i) => !storySeen.has('echo:' + (i + 1)));
+  return next < 0 ? transmissions.length : next;
+}
+function radioMessage() {
+  const wins = careerDifficultyWins();
+  if (!wins) return '';
+  const next = transmissions[transmissionStage()];
+  if (!next) return wins < 4 ? 'Собери заново четыре знака на карте' :
+    storySeen.has('echo:home') ? 'Две планеты. Обе орбиты заняты' : 'Пятый знак появился среди созвездий. Установи контакт с Эхом';
+  if (wins < next.wins) return next.wins === 2 ? 'Вторая часть карты у Звёздного Стража' : 'Для последней записи нужны знаки всех четырёх сущностей';
+  return next.clue + '  ' + next.track;
+}
+function refreshRadio() {
+  const hint = document.querySelector('.key-lore');
+  hint.textContent = radioMessage() || 'Запиши ключ, чтобы вернуться к этой вселенной';
+}
+function receiveTransmission(code) {
+  const index = transmissions.findIndex(t => t.code === code);
+  if (index < 0) return false;
+  const stage = transmissionStage();
+  if (index !== stage || careerDifficultyWins() < transmissions[index].wins) {
+    showUniverseKeyStatus(index < stage ? 'Этот сигнал уже принят' : 'Сначала найди предыдущие знаки на карте');
+    return true;
+  }
+  markStorySeen('echo:' + (stage + 1));
+  document.querySelector('#universe-key-input').value = '';
+  refreshRadio();
+  renderRoster();
+  renderCareerProgress();
+  sound('signal', 0);
+  showUniverseKeyStatus(stage === 2 ? 'Контакт установлен' : 'Карта изменилась', true);
+  return true;
+}
 function applyUniverseKey() {
   const input = document.querySelector('#universe-key-input'), code = input.value.trim().toUpperCase();
   input.value = code;
+  if (receiveTransmission(code)) return;
   if (code === 'ZOO') {
     state.zooMode = false; renderZoo(); switchScreen('zoo');
     document.querySelector('#universe-key-dialog').classList.add('hidden');
@@ -232,10 +280,12 @@ function applyUniverseKey() {
     };
   }
   career = restored; saveCareer();
+  refreshRadio();
   document.querySelector('#universe-current-key').textContent = currentUniverseKey();
-  showUniverseKeyStatus('Прогресс восстановлен', true); sound('select', 0);
+  showUniverseKeyStatus(code === 'END' ? 'Последний закон найден' : 'Прогресс восстановлен', true); sound('select', 0);
 }
 function openUniverseKeyDialog() {
+  refreshRadio();
   document.querySelector('#universe-current-key').textContent = currentUniverseKey();
   document.querySelector('#universe-key-input').value = '';
   showUniverseKeyStatus('');
@@ -254,6 +304,34 @@ const state = {
   ambient: Array.from({ length: 54 }, (_, i) => ({ x: (i * 157 + 37) % W, y: (i * 113 + 53) % H, size: i % 7 === 0 ? 2 : 1, phase: i * .7 }))
 };
 
+const STORY_KEY = 'planets-progress-story';
+function loadStorySeen() {
+  try { return new Set(JSON.parse(localStorage.getItem(STORY_KEY) || '[]')); }
+  catch { return new Set(); }
+}
+let storySeen = loadStorySeen();
+let storySignalTimer = 0;
+function markStorySeen(key) {
+  if (storySeen.has(key)) return false;
+  storySeen.add(key);
+  try { localStorage.setItem(STORY_KEY, JSON.stringify([...storySeen])); } catch {}
+  return true;
+}
+function showSynergySignal(player, effect) {
+  if (state.phase !== 'battle' || state.roundIntro || state.zooMode || (state.mode === 'ai' && player.index === 1) || !hasSynergy(player, effect)) return;
+  const synergy = planetSynergy(playerSkinHalves(player));
+  if (!markStorySeen(`synergy:${synergy.key}`)) return;
+  const signal = document.querySelector('#synergy-signal');
+  signal.textContent = synergy.name;
+  signal.classList.toggle('signal-red', player.index === 1);
+  signal.classList.remove('hidden', 'signal-visible');
+  void signal.offsetWidth;
+  signal.classList.add('signal-visible');
+  clearTimeout(storySignalTimer);
+  storySignalTimer = window.setTimeout(() => signal.classList.add('hidden'), 1500);
+}
+document.querySelector('#opening-lore').innerHTML = openingText.map(line => `<span>${line}</span>`).join('');
+
 function makePlayer(index) {
   const halves = [...(state.chosenSkinHalves[index] || [state.chosenSkins[index], null])];
   return { index, skin: halves[0] ?? halves[1] ?? state.chosenSkins[index], skinHalves: halves, x: W / 2, y: index ? H * .17 : H * .83, targetX: W / 2, targetY: index ? H * .17 : H * .83, vx: 0, shieldBars: [true, true, true], shieldLayerHits: [0, 0, 0], shieldTimers: [0, 0, 0], cornerGuards: [0, 0], armor: 0, lostArmor: false, cards: {}, startUpgradeBonusUsed: false, charges: 1, chargeTimer: 0, orbReady: true, bonusSpeed: 0, bonusPower: 0, facingAngle: index ? Math.PI / 2 : -Math.PI / 2, satellites: [], satelliteTimers: [], satelliteHits: [], moonInvulnerable: [], permanentMoons: 0, guardTrail: [], hitFlash: 0, passFlash: 0, moonSlowTimer: 0, deflectGrow: 0, deflectGrowTimer: 0, reflectBoostTimer: 0, wardRegenBoost: 0, deflectionsForNode: 0, deflectionsForMoon: 0, rosterResetPoints: 0 };
@@ -262,20 +340,20 @@ function makePlayer(index) {
 function playerSkinHalves(player) { return player?.skinHalves || [player?.skin ?? 0, null]; }
 const planetSynergies = [
   { key: '0-1', name: 'УПРУГАЯ ОБОЛОЧКА', text: 'Отбивание быстрее восстанавливает пластины', effect: 'plateOnDeflect' },
-  { key: '0-3', name: 'РАЗРУШИТЕЛЬ ИСТОЧНИКОВ', text: 'Твой астероид разрушает источники астероидов соперника', effect: 'destroySources' },
-  { key: '0-5', name: 'ПЕРЕГРУЗКА ИСТОЧНИКА', text: 'Попадание по луне на время замедляет соперника', effect: 'moonFlash' },
+  { key: '0-3', name: 'РАЗРУШИТЕЛЬ ИСТОЧНИКОВ', text: 'Твои астероиды гасят источники соперника', effect: 'destroySources' },
+  { key: '0-5', name: 'ЛУННОЕ ЗАТМЕНИЕ', text: 'Удар по чужой луне замедляет соперника', effect: 'moonFlash' },
   { key: '0-7', name: 'ОТРАЖАЮЩИЙ РАЗГОН', text: 'Отражение астероида временно ускоряет планету', effect: 'deflectSpeed' },
-  { key: '2-1', name: 'ЗАПАС ПРОЧНОСТИ', text: 'Сломанная защитная пластина не разрушается с шансом 30%', effect: 'plateReturn' },
+  { key: '2-1', name: 'ЗАПАС ПРОЧНОСТИ', text: 'С шансом 30% пластина выдержит последний удар', effect: 'plateReturn' },
   { key: '2-3', name: 'НАКОПЛЕННЫЙ ИМПУЛЬС', text: 'Источники заряжаются медленнее, но имеют 50% шанс не исчезнуть', effect: 'persistentSources' },
   { key: '2-5', name: 'ЛУННЫЙ ОБРАЗ', text: 'Все первые улучшения спутников получают +1 уровень', effect: 'satelliteLevel' },
   { key: '2-7', name: 'ЧИСТАЯ ТРАЕКТОРИЯ', text: 'Видны следы астероидов соперника после отскока', effect: 'enemyTrails' },
   { key: '4-1', name: 'СОЛНЕЧНАЯ БРОНЯ', text: 'Создание астероида восстанавливает защитную пластину', effect: 'sourceRepair' },
-  { key: '4-3', name: 'ЛУННЫЙ ПРИЛИВ', text: 'Луны крепятся к источникам астероидов и ускоряют их создание', effect: 'moonSources' },
-  { key: '4-5', name: 'ЛУННЫЙ АККУМУЛЯТОР', text: 'Попадание астероида по твоей луне создаёт рядом источник астероида', effect: 'moonSource' },
+  { key: '4-3', name: 'ЛУННЫЙ ПРИЛИВ', text: 'Луны притягиваются к источникам и ускоряют зарядку', effect: 'moonSources' },
+  { key: '4-5', name: 'ЛУННЫЙ АККУМУЛЯТОР', text: 'После перехвата рядом с луной возникает источник', effect: 'moonSource' },
   { key: '4-7', name: 'СВЕТОВОЙ РИКОШЕТ', text: 'Твои астероиды сильнее ускоряются от стен', effect: 'strongRicochet' },
-  { key: '6-1', name: 'ДВОЙНОЙ ЗАСЛОН', text: 'Попадание астероида по твоей луне восстанавливает защитную пластину', effect: 'moonRepair' },
+  { key: '6-1', name: 'ДВОЙНОЙ ЗАСЛОН', text: 'Перехват луной восстанавливает пластину', effect: 'moonRepair' },
   { key: '6-3', name: 'ОТВЕТНЫЙ ИМПУЛЬС', text: 'Лунный перехват заряжает ближайший источник', effect: 'moonCharge' },
-  { key: '6-5', name: 'СОГЛАСОВАННЫЕ ОРБИТЫ', text: 'Увеличивает размер планеты за каждую луну рядом с ней', effect: 'moonGrowth' },
+  { key: '6-5', name: 'СОГЛАСОВАННЫЕ ОРБИТЫ', text: 'Каждая луна на орбите увеличивает планету', effect: 'moonGrowth' },
   { key: '6-7', name: 'ОРБИТАЛЬНЫЙ РАЗГОН', text: 'Отбивание астероида ускоряет восстановление лун', effect: 'wallMoonRegen' }
 ];
 const synergyByKey = new Map(planetSynergies.map(synergy => [synergy.key, synergy]));
@@ -295,11 +373,12 @@ function repairShieldLayers(player, amount) {
     player.shieldLayerHits[i] = Math.min(cap, before + 1);
     if (player.shieldLayerHits[i] > before) {
       repaired++;
-      contactCue({ x: guardBarCenter(player, i), y: player.index ? 40 : H - 40, nx: 0, ny: -1 },
+      contactCue({ x: guardBarCenter(player, i), y: shieldY(player), nx: 0, ny: -1 },
         player.index ? '#ffb19e' : '#b8e9ff', .24, 'restore');
     }
   }
   if (repaired) { player.shieldTimers = player.shieldTimers.map((timer, i) => { if (player.shieldLayerHits[i] > 0) player.shieldBars[i] = true; return player.shieldLayerHits[i] > 0 ? 0 : timer; }); player.hitFlash = Math.max(player.hitFlash || 0, .2); sound('block', player.index); }
+  return repaired;
 }
 
 function spawnChargeNode(owner, x, y) {
@@ -373,6 +452,12 @@ function relicsUnlockedAt(level) { return relics.filter(card => { const required
 function unlockedSkinsAt(level) { return ballSkins.filter((_, index) => skinDifficultyUnlocks[index] !== null && skinIsUnlocked(index, level)); }
 function discoveryCount() { return relics.filter(card => (relicUnlockLevels[card.id] || 1) > 1).length + skinDifficultyUnlocks.filter(level => level !== null).length + planetSynergies.length; }
 function renderCareerProgress(animate = false) {
+  const returned = storySeen.has('echo:home') && careerDifficultyWins() >= 4;
+  screens.menu.classList.toggle('first-world-returned', returned);
+  document.querySelector('#opening-lore').lastElementChild.textContent = returned ? 'Теперь обе снова на карте' : openingText[1];
+  document.querySelectorAll('.orbit-witness').forEach((mark, i) => {
+    mark.classList.toggle('found', Boolean(career.difficultyWins?.[i]));
+  });
   const progress = document.querySelector('#career-progress');
   if (!progress) return;
   const level = playerLevel(), total = discoveryCount(), opened = relicsUnlockedAt(level).length + unlockedSkinsAt(level).length + (career.synergies?.length || 0);
@@ -405,9 +490,12 @@ function renderRoster() {
   }).join('');
   const synergyIcons = { plateOnDeflect: ['plates'], destroySources: ['nodeChance'], moonFlash: ['chillAura'], deflectSpeed: ['moveSpeed'], plateReturn: ['wardChance'], persistentSources: ['nodeCharge'], satelliteLevel: ['satellites', 'satellite'], enemyTrails: ['bounce', 'ricochet'], sourceRepair: ['armor'], moonSources: ['orbitSpeed'], moonSource: ['nodeChance'], strongRicochet: ['bounce'], moonRepair: ['plates'], moonCharge: ['chargeRate'], moonGrowth: ['satellites', 'satellite'], wallMoonRegen: ['satelliteRegen'] };
   const synergyMarkup = planetSynergies.map((synergy, index) => career.synergies?.includes(synergy.key)
-    ? `<article class="roster-card is-open synergy-roster-card" style="--discovery-accent:${accents[index % accents.length]}" tabindex="0" aria-label="${synergy.name}. ${synergy.text}"><div class="roster-art"><span class="roster-icon">${relicIcon(...synergyIcons[synergy.effect])}</span></div><div class="roster-card-copy"><h3>${synergy.name}</h3><p>${synergy.text}</p></div></article>`
-    : `<article class="roster-card is-locked synergy-roster-card synergy-locked" style="--discovery-accent:${accents[index % accents.length]}" tabindex="0" aria-label="Закрытая синергия: ${synergy.name}. Откроется после победы на этом сочетании"><div class="roster-locked-core">${lockSvg}<small class="roster-status">${ballSkins[Number(synergy.key[0])]?.name} + ${ballSkins[Number(synergy.key[2])]?.name}</small></div></article>`).join('');
-  list.innerHTML = `${relicMarkup}<div class="roster-branch-heading"><span>СИНЕРГИИ</span></div>${synergyMarkup}`;
+    ? `<article class="roster-card is-open synergy-roster-card" style="--discovery-accent:${accents[index % accents.length]}" tabindex="0" aria-label="${synergy.name}. ${synergy.text}"><div class="roster-art"><span class="roster-icon">${relicIcon(...synergyIcons[synergy.effect])}</span></div><div class="roster-card-copy"><h3>${synergy.name}</h3><p>${synergy.text}</p><small class="discovery-lore">${synergyLore[synergy.effect] || ''}</small></div></article>`
+    : `<article class="roster-card is-locked synergy-roster-card synergy-locked" style="--discovery-accent:${accents[index % accents.length]}" tabindex="0" aria-label="Закрытая синергия. Откроется после победы на этом сочетании"><div class="roster-locked-core">${lockSvg}<small class="roster-status">${ballSkins[Number(synergy.key[0])]?.name} + ${ballSkins[Number(synergy.key[2])]?.name}</small></div></article>`).join('');
+  const found = entityLore.map((entry, index) => (career.difficultyWins?.[index] || 0) > 0 ? `<article><h3>${aiDifficulties[index].name}</h3><p>${entry.fragment}</p></article>` : '').join('');
+  const signal = radioMessage();
+  const transmission = signal ? `<article class="lost-signal"><h3>Ключ вселенной</h3><p>${signal}</p></article>` : '';
+  list.innerHTML = `${relicMarkup}<div class="roster-branch-heading"><span>СИНЕРГИИ</span></div>${synergyMarkup}${found ? `<div class="roster-branch-heading"><span>СЛЕДЫ ПЕРВОЙ ПЛАНЕТЫ</span></div><section class="story-records">${found}${transmission}</section>` : ''}`;
 }
 
 function renderZoo() {
@@ -437,6 +525,8 @@ function startZooBattle() {
 }
 function resetCareer() {
   career = { wins: 0, xp: 0, difficultyUnlocked: 0, difficultyWins: Array(aiDifficulties.length).fill(0), synergies: [] };
+  storySeen = new Set();
+  clearTimeout(storySignalTimer); document.querySelector('#synergy-signal').classList.add('hidden');
   try {
     for (let index = localStorage.length - 1; index >= 0; index--) {
       const key = localStorage.key(index);
@@ -496,7 +586,7 @@ function recordCareerSession() {
 function newGame(mode) {
   state.zooMode = false;
   const blue = skinHalfGroups.map(([starter]) => starter);
-  const red = mode === 'pvp' ? [...blue] : [1, 0];
+  const red = [...blue];
   state.mode = mode; state.chosenSkinHalves = [blue, red]; state.chosenSkins = [blue[0], red[0]]; state.skinHalfFocus = 0; state.skinConfirmed = [false, false]; state.selectingPlayer = 0;
   renderSkinPicker(); switchScreen('skins');
 }
@@ -546,8 +636,10 @@ function renderSkinPicker() {
     }
   });
   const synergy = planetSynergy(halves), synergyElement = document.querySelector('#skin-showcase-synergy'), synergyUnlocked = synergy && career.synergies?.includes(synergy.key);
-  document.querySelector('#skin-showcase-idea').textContent = '';
+  const loreIndex = halves[focus] ?? halves[0] ?? halves[1];
+  document.querySelector('#skin-showcase-idea').textContent = loreIndex == null ? '' : planetThemes[loreIndex];
   document.querySelector('#skin-showcase-bonus').textContent = '';
+  document.querySelector('#skin-showcase-lore').textContent = loreIndex == null ? '' : planetLore[loreIndex];
   synergyElement.innerHTML = synergy ? (synergyUnlocked ? `<b>${synergy.name}</b><span>${synergy.text}</span>` : '<span>Победи, чтобы открыть синергию</span>') : '';
   synergyElement.classList.toggle('is-unlocked', Boolean(synergyUnlocked));
   const synergyKey = synergy?.key || '';
@@ -582,7 +674,7 @@ function renderSkinPicker() {
       if (state.skinHalfFocus !== halfIndex) { state.skinHalfFocus = halfIndex; renderSkinPicker(); }
       return;
     }
-    halves[halfIndex] = picked; state.skinHalfFocus = halfIndex; state.chosenSkins[player] = halves[0] ?? halves[1] ?? picked; sound('select', player);
+    halves[halfIndex] = picked; state.skinHalfFocus = halfIndex; state.chosenSkins[player] = halves[0] ?? halves[1] ?? picked; sound('component', player, picked);
     renderSkinPicker();
   }));
   const startButton = document.querySelector('#skin-start');
@@ -593,7 +685,9 @@ function renderSkinPicker() {
   const difficultyPicker = document.querySelector('#ai-difficulty');
   difficultyPicker.classList.toggle('hidden', isLocal);
   if (!isLocal) {
-    const unlocked = career.difficultyUnlocked || 0;
+    const echoOpen = storySeen.has('echo:3') && careerDifficultyWins() >= 4;
+    const unlocked = echoOpen ? echoIndex : career.difficultyUnlocked || 0;
+    difficultyPicker.classList.toggle('echo-open', echoOpen);
     state.aiDifficulty = Math.min(state.aiDifficulty, unlocked);
     const constellations = [
       '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 3 12 9-4 15H8L4 12 18 3Zm0 9 8 6-8 6-8-6 8-6Z"/><path d="m4 12 14 6 12-6M8 27l10-9 8 9"/><circle cx="18" cy="3" r="1.2"/><circle cx="30" cy="12" r="1.2"/><circle cx="26" cy="27" r="1.2"/><circle cx="8" cy="27" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="18" cy="18" r="1.2"/></svg>',
@@ -601,7 +695,9 @@ function renderSkinPicker() {
       '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3 33 29H3L18 3Z"/><path d="M18 3v18M3 29l15-8 15 8"/><circle cx="18" cy="3" r="1.2"/><circle cx="3" cy="29" r="1.2"/><circle cx="33" cy="29" r="1.2"/><circle cx="18" cy="21" r="1.2"/></svg>',
       '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 1 4 10 10-7-6 11 9 3-11 3 7 10-11-6-2 10-3-11-10 7 5-12-9-3 11-3L5 3l11 6 2-8Z"/><path d="m3 15 30 7M5 29 31 7M18 1v34"/><circle cx="18" cy="1" r="1.1"/><circle cx="32" cy="4" r="1.1"/><circle cx="35" cy="18" r="1.1"/><circle cx="31" cy="31" r="1.1"/><circle cx="18" cy="35" r="1.1"/><circle cx="5" cy="31" r="1.1"/><circle cx="1" cy="18" r="1.1"/><circle cx="5" cy="4" r="1.1"/></svg>'
     ];
-    difficultyPicker.innerHTML = `<div class="ai-difficulty-heading"><span class="ai-difficulty-label">${aiDifficultyContactLabel(state.aiDifficulty)}</span></div><div class="ai-difficulty-options">${aiDifficulties.map((difficulty, index) => {
+    constellations.push('<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13" stroke-dasharray="17 4"/><circle cx="18" cy="18" r="6"/><path d="M1 22Q18 7 35 14Q18 29 1 22ZM18 1V8M18 28V35"/></svg>');
+    const contacts = echoOpen ? opponents : aiDifficulties;
+    difficultyPicker.innerHTML = `<div class="ai-difficulty-heading"><span class="ai-difficulty-label">${aiDifficultyContactLabel(state.aiDifficulty)}</span></div><div class="ai-difficulty-options">${contacts.map((difficulty, index) => {
       const available = index <= unlocked;
       return `<button type="button" class="ai-difficulty-option ${state.aiDifficulty === index ? 'active' : ''}" data-tier="${index}" data-difficulty="${index}" ${available ? '' : 'disabled'} aria-pressed="${state.aiDifficulty === index}" aria-label="${difficulty.name}${available ? '' : ', откроется после победы на предыдущей сложности'}" title="${available ? difficulty.name : 'Откроется после победы на предыдущей сложности'}"><span class="constellation-mark">${constellations[index]}</span></button>`;
     }).join('')}</div>`;
@@ -617,7 +713,13 @@ function confirmSkinSelection() {
   const player = state.selectingPlayer;
   if (!hasCompleteSkinSelection(player)) return;
   state.chosenSkins[player] = state.chosenSkinHalves[player][0] ?? state.chosenSkinHalves[player][1] ?? state.chosenSkins[player];
-  if (state.mode === 'ai') { beginRun(); return; }
+  if (state.mode === 'ai') {
+    const builds = [[0, 3], [4, 1], [4, 7], [2, 5], state.chosenSkinHalves[0]];
+    state.chosenSkinHalves[1] = [...builds[state.aiDifficulty]];
+    state.chosenSkins[1] = state.chosenSkinHalves[1][0];
+    beginRun();
+    return;
+  }
   state.skinConfirmed[player] = true;
   if (player === 0) { state.selectingPlayer = 1; state.skinHalfFocus = 0; renderSkinPicker(); return; }
   beginRun();
@@ -628,12 +730,14 @@ function moveSkinSelection(delta) {
   if (!open.length) return;
   const player = state.selectingPlayer, halves = state.chosenSkinHalves[player], current = open.indexOf(halves[state.skinHalfFocus]);
   halves[state.skinHalfFocus] = open[(Math.max(0, current) + delta + open.length) % open.length]; state.chosenSkins[player] = halves[0] ?? halves[1];
-  sound('select', player); renderSkinPicker();
+  sound('component', player, halves[state.skinHalfFocus]); renderSkinPicker();
 }
 
 function beginRun(mode = state.mode) {
   state.tutorial = null;
   clearTimeout(state.startDuelTimer); state.startDuelTimer = 0;
+  state.startedComplete = currentUniverseKey() === 'END';
+  state.newlyUnlockedSynergy = null;
   state.zooMode = false; state.mode = mode; state.players = [makePlayer(0), makePlayer(1)]; state.campaignWins = [0, 0]; state.duelsPlayed = 0; state.matchScore = [0, 0]; state.matchWinner = null; state.sessionRoundWins = 0; state.sessionXp = 0; state.careerRecorded = false;
   state.shots = []; state.particles = []; state.spawnClock = 2.4;
   showUpgradePhase(true);
@@ -651,7 +755,8 @@ function startDuel() {
 
 function partyLabel(number) {
   if (Math.max(...state.campaignWins) === 4) return 'РЕШАЮЩАЯ ПАРТИЯ';
-  return ['ПЕРВАЯ ПАРТИЯ', 'ВТОРАЯ ПАРТИЯ', 'ТРЕТЬЯ ПАРТИЯ', 'ЧЕТВЁРТАЯ ПАРТИЯ', 'ПЯТАЯ ПАРТИЯ'][Math.max(0, Math.min(4, number - 1))];
+  const order = ['ПЕРВАЯ', 'ВТОРАЯ', 'ТРЕТЬЯ', 'ЧЕТВЁРТАЯ', 'ПЯТАЯ', 'ШЕСТАЯ', 'СЕДЬМАЯ'];
+  return `${order[number - 1] || number} ПАРТИЯ`;
 }
 
 function startRound() {
@@ -673,23 +778,41 @@ function startRound() {
   state.orbitTime = 0;
   for (const player of state.players) { player.moonPositions = []; }
   state.shots = []; state.pendingShots = []; state.shotImpacts = []; state.slowFields = []; state.tapMarks = []; state.particles = []; state.spawnClock = 1.5; state.hitstop = 0; state.shake = 0; arenaWrap.style.transform = ''; canvas.style.transform = 'scale(1)'; state.running = true;
+  state.kickAge = 1;
+  for (const player of state.players) {
+    player.engraving = relicBranches.map(branch => relics.reduce((sum, card) =>
+      sum + (card.branch === branch.id ? player.cards[card.id] || 0 : 0), 0));
+  }
+  state.gestures.clear();
   state.roundIntro = 2.4;
   state.serveOwner = state.nextServeOwner ?? (state.mode === 'ai' ? 0 : (Math.random() < .5 ? 0 : 1));
   state.nextServeOwner = null;
-  state.aiServeDirection = Math.random() < .5 ? -1 : 1;
+  state.mind = { time: 0, wait: 0, sampleAt: 0, memory: [], tracked: null };
+  const side = Math.random() < .5 ? -1 : 1;
+  state.aiServeDirection = [side * .42, side * .2, side, side * .75, side * .55][state.aiDifficulty];
   state.serveAngle = 0; state.serveAimPointer = null;
   state.serveBall = createPongBall(state.serveOwner, .24, 0);
   state.finalBreach = null;
   prepareFirstRoundHint();
   document.querySelector('#curtain').classList.add('hidden');
   const roundIntro = document.querySelector('#round-intro');
+  const deciding = Math.max(...state.campaignWins) === 4;
+  arenaWrap.classList.toggle('deciding', deciding);
+  arenaWrap.classList.toggle('echo-contact', isEchoMatch());
+  if (deciding && !state.matchScore.some(Boolean)) sound('lastOrbit');
   roundIntro.classList.toggle('intro-red', state.serveOwner === 1);
   roundIntro.classList.toggle('intro-blue', state.serveOwner === 0);
   const introTitle = document.querySelector('#round-intro strong');
-  introTitle.textContent = state.duelsPlayed === 1 ? 'ДА НАЧНЕТСЯ БИТВА!' : partyLabel(state.duelsPlayed);
+  const roundNumber = state.matchScore[0] + state.matchScore[1] + 1;
+  introTitle.textContent = roundNumber === 1 ? partyLabel(state.duelsPlayed) : roundNumber === 2 ? 'ВТОРОЙ РАУНД' : 'ТРЕТИЙ РАУНД';
   introTitle.innerHTML = introTitle.textContent.split(' ').map((word, wordIndex) => `<span class="round-title-word">${[...word].map((letter, index) => `<span style="--letter-index:${wordIndex * 20 + index}">${letter}</span>`).join('')}</span>`).join(' ');
+  const quote = document.querySelector('#entity-quote');
+  const firstContact = state.mode === 'ai' && !state.zooMode && state.duelsPlayed === 1 && markStorySeen(`entity:${state.aiDifficulty}`);
+  quote.textContent = firstContact ? `«${isEchoMatch() ? 'Я повторю твой первый ход' : entityLore[state.aiDifficulty].quote}»` : '';
+  quote.classList.toggle('hidden', !firstContact);
+  document.querySelector('#synergy-signal').classList.add('hidden');
   roundIntro.classList.remove('hidden');
-  resizeCanvas(); state.lastTime = performance.now(); requestAnimationFrame(loop);
+  resizeCanvas(); state.lastTime = performance.now(); scheduleBattleFrame();
 }
 
 function fieldFor(index) { const pad = playerRadius(state.players[index] || { cards: {} }) + 8; return index === 0 ? { minY: MID + pad, maxY: H - 34 - pad } : { minY: 34 + pad, maxY: MID - pad }; }
@@ -717,12 +840,14 @@ function playerRadius(player) {
 function grantDeflectionEffects(player) {
   if (!player) return;
   const stats = statsFor(player);
-  if (hasSynergy(player, 'deflectSpeed')) player.reflectBoostTimer = Math.max(player.reflectBoostTimer || 0, 2.1);
+  if (hasSynergy(player, 'deflectSpeed')) { player.reflectBoostTimer = Math.max(player.reflectBoostTimer || 0, 2.1); showSynergySignal(player, 'deflectSpeed'); }
   if (hasSynergy(player, 'plateOnDeflect')) {
+    if (player.shieldTimers.some(timer => timer > 0)) showSynergySignal(player, 'plateOnDeflect');
     player.wardRegenBoost = Math.max(player.wardRegenBoost || 0, 2.4);
     player.shieldTimers = player.shieldTimers.map(timer => timer > 0 ? Math.max(.001, timer - .85) : 0);
   }
   if (hasSynergy(player, 'wallMoonRegen')) {
+    if (player.satelliteTimers.some(timer => timer > 0)) showSynergySignal(player, 'wallMoonRegen');
     player.satelliteTimers = player.satelliteTimers.map(timer => timer > 0 ? Math.max(.001, timer - 1.15) : timer);
   }
   if (planetBonusStrength(player, 'deflectMoon') > 0 && player.satellites.filter(Boolean).length < 4) {
@@ -783,7 +908,10 @@ function segmentRectEntry(x1, y1, x2, y2, left, top, right, bottom) {
 }
 function keyboardAxis(index) {
   const keys = state.keys;
-  if (index === 0) return { x: Number(keys.has('KeyD')) - Number(keys.has('KeyA')), y: Number(keys.has('KeyS')) - Number(keys.has('KeyW')) };
+  if (index === 0) {
+    const held = (key, arrow) => Number(keys.has(key) || (state.mode === 'ai' && keys.has(arrow)));
+    return { x: held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft'), y: held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp') };
+  }
   if (state.mode !== 'pvp') return { x: 0, y: 0 };
   return { x: Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft')), y: Number(keys.has('ArrowDown')) - Number(keys.has('ArrowUp')) };
 }
@@ -810,7 +938,8 @@ function releasePendingShot(pending) {
   const ball = { x: from.x, y: from.y, vx: Math.cos(direction) * speed, vy: Math.sin(direction) * speed, owner, radius: radius * .68, baseRadius: radius, serveTimer: 0, launchTimer: .22, bounce: s.bounce, pierce: Math.floor(s.pierce), phase: s.phase, impact: s.impact, clashBlast: s.clashBlast, midGrowth: s.midGrowth, wallField: s.wallField, cometTrail: s.cometTrail, cometTimer: 0, maxAge: 16, age: 0, travelled: 0, trail: [], trailLimit: s.cometTrail ? 9 + Math.floor(s.cometTrail) * 5 : 9 };
   ball.shotSize = s.shotSize;
   state.shots.push(ball);
-  repairShieldLayers(player, s.sourceRepair + (hasSynergy(player, 'sourceRepair') ? 1 : 0));
+  const solarRepair = hasSynergy(player, 'sourceRepair');
+  if (repairShieldLayers(player, s.sourceRepair + (solarRepair ? 1 : 0)) && solarRepair) showSynergySignal(player, 'sourceRepair');
   player.bonusSpeed = 0; player.bonusPower = 0; burst(from.x, from.y, owner ? '#ff382f' : '#159ff2', 14); sound('throw', owner);
 }
 
@@ -821,18 +950,30 @@ function movePlayer(index, x, y) {
   if (Math.hypot(dx, dy) > 8) player.facingAngle = Math.atan2(dy, dx);
 }
 
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+let battleFrame = 0;
+function scheduleBattleFrame() {
+  if (!battleFrame) battleFrame = requestAnimationFrame(loop);
+}
+
 function loop(now) {
+  battleFrame = 0;
   if (!state.running) return;
   const raw = Math.max(0, Math.min((now - state.lastTime) / 1000, .035)); state.lastTime = now; updateShotImpacts(raw);
-  state.hitstop = Math.max(0, state.hitstop - raw); const dt = state.hitstop > 0 ? raw * .08 : raw;
+  const frozen = Math.min(raw, state.hitstop);
+  state.hitstop -= frozen;
+  const dt = raw - frozen * .92;
   try { update(dt, raw, now); } catch (error) { console.error('PLΛNETS update failed; keeping the round visible.', error); }
   drawFrameSafely();
   if (!state.running && state.finalBreach) return;
   state.shake = Math.max(0, state.shake - raw * 30);
-  if (state.shake > 0) {
-    arenaWrap.style.transform = `translate(${(Math.random() - .5) * state.shake}px, ${(Math.random() - .5) * state.shake}px)`;
+  if (state.shake > 0 && !motionPreference.matches) {
+    state.kickAge = (state.kickAge ?? 1) + raw;
+    const kick = state.shake * .7 * Math.cos(state.kickAge * 68);
+    const angle = state.kickAge < .1 ? state.kickAngle : now * .047;
+    arenaWrap.style.transform = `translate(${-Math.cos(angle) * kick}px, ${-Math.sin(angle) * kick}px)`;
   } else if (arenaWrap.style.transform) arenaWrap.style.transform = '';
-  if (state.running) requestAnimationFrame(loop);
+  if (state.running) scheduleBattleFrame();
 }
 
 function createPongBall(server, delay = .55, angle = (Math.random() - .5) * .32) {
@@ -863,15 +1004,16 @@ function moveOpeningServer(dt) {
   const player = state.players[state.serveOwner];
   if (!player) return;
   if (state.mode === 'ai' && player.index === 1) {
-    const target = clampTarget(player.index, W / 2 - state.aiServeDirection * 66, MID - 35);
+    const offset = isEchoMatch() ? Math.max(-55, Math.min(55, W / 2 - state.players[0].x)) : -state.aiServeDirection * 66;
+    const target = clampTarget(player.index, W / 2 + offset, MID - 35);
     player.targetX = target.x; player.targetY = target.y;
   } else {
     const touch = state.mobileMoveAxis[player.index], keys = keyboardAxis(player.index);
     const axis = Math.hypot(touch.x, touch.y) > .08 ? touch : keys, length = Math.hypot(axis.x, axis.y);
     if (length > .08) {
     const stats = statsFor(player);
-    player.targetX += axis.x / length * stats.moveSpeedX * dt;
-    player.targetY += axis.y / length * stats.moveSpeedY * dt;
+    player.targetX = player.x + axis.x / length * stats.moveSpeedX * dt;
+    player.targetY = player.y + axis.y / length * stats.moveSpeedY * dt;
     const target = clampTarget(player.index, player.targetX, player.targetY);
     player.targetX = target.x; player.targetY = target.y;
     }
@@ -898,15 +1040,15 @@ function moveOpeningOpponent(dt) {
     let projectedX = ball ? ball.x + ball.vx * timeToLine : W / 2;
     const foldedX = ((projectedX - minX) % (span * 2) + span * 2) % (span * 2);
     if (foldedX > span) projectedX = maxX - (foldedX - span); else projectedX = minX + foldedX;
-    const blend = Math.min(1, dt * (aiDifficulties[state.aiDifficulty]?.reaction || 1.5) * 1.35);
+    const blend = Math.min(1, dt * (opponents[state.aiDifficulty]?.reaction || 1.5) * 1.35);
     player.targetX += (projectedX - player.targetX) * blend;
     player.targetY += (targetY - player.targetY) * blend;
   } else {
     const touch = state.mobileMoveAxis[index], keys = keyboardAxis(index);
     const axis = Math.hypot(touch.x, touch.y) > .08 ? touch : keys, length = Math.hypot(axis.x, axis.y);
     if (length > .08) {
-      player.targetX += axis.x / length * stats.moveSpeedX * dt;
-      player.targetY += axis.y / length * stats.moveSpeedY * dt;
+      player.targetX = player.x + axis.x / length * stats.moveSpeedX * dt;
+      player.targetY = player.y + axis.y / length * stats.moveSpeedY * dt;
     }
   }
   const target = clampTarget(index, player.targetX, player.targetY);
@@ -953,7 +1095,9 @@ function returnBall(ball, player, contact) {
   if (hitFromBehind) burst(ball.x, ball.y, color, 8);
   state.shake = Math.max(state.shake, hitFromBehind ? 3 : 1.7);
   state.hitstop = Math.max(state.hitstop, hitFromBehind ? .05 : .03);
-  pulseArena('return', player.index); sound('planetHit', player.index); vibrate(hitFromBehind ? 12 : 8);
+  state.kickAngle = Math.atan2(ball.vy, ball.vx);
+  state.kickAge = 0;
+  sound('planetHit', player.index); vibrate(hitFromBehind ? 12 : 8);
 }
 
 function collisionShotRadius(ball) {
@@ -1037,10 +1181,15 @@ function guardBarAt(player, x, radius = 0, playerX = player.x) {
   }
   return -1;
 }
+const shieldInset = 40;
+function shieldY(player) { return player.index ? shieldInset : H - shieldInset; }
+function reboundY(player, radius) {
+  return shieldY(player) + (player.index ? 1 : -1) * (radius + 3);
+}
 function shieldLineCrossing(ball, fromX, fromY, toX, toY) {
   const candidates = [
-    { player: state.players[1], direction: -1, line: 48 + ball.radius },
-    { player: state.players[0], direction: 1, line: H - 48 - ball.radius }
+    { player: state.players[1], direction: -1, line: reboundY(state.players[1], ball.radius) },
+    { player: state.players[0], direction: 1, line: reboundY(state.players[0], ball.radius) }
   ];
   for (const { player, direction, line } of candidates) {
     if (!player || ball.vy * direction <= 0) continue;
@@ -1150,7 +1299,7 @@ function firstBodyContact(ball, startX, startY, frameFraction) {
 function contactCue(contact, color, life, kind) {
   const { x, y, nx, ny } = contact;
   state.shotImpacts.push({ x, y, nx, ny, color, life, max: life, contactKind: kind });
-  burst(contact.x, contact.y, color, kind === 'break' ? 16 : 7);
+  burst(x, y, color, kind === 'break' || kind === 'fracture' ? 16 : kind === 'restore' ? 4 : 7);
 }
 
 function interceptWithGuard(ball, contact, travelTime) {
@@ -1158,6 +1307,7 @@ function interceptWithGuard(ball, contact, travelTime) {
   const isMoon = type === 'moon', color = player.index ? '#ff7770' : '#69caff';
   const attacker = state.players[ball.owner];
   if (isMoon && hasSynergy(attacker, 'moonFlash')) {
+    showSynergySignal(attacker, 'moonFlash');
     player.moonSlowTimer = Math.max(player.moonSlowTimer || 0, 1.5);
     state.shotImpacts.push({ x, y, life: .32, max: .32, moonFlash: true, color: attacker.index ? '#ff7770' : '#69caff' });
   }
@@ -1172,14 +1322,16 @@ function interceptWithGuard(ball, contact, travelTime) {
   }
   grantDeflectionEffects(player);
   if (isMoon && hasSynergy(player, 'moonSource') && state.chargeNodes.filter(node => node.owner === player.index).length < 3) {
+    showSynergySignal(player, 'moonSource');
     const sourceY = player.index ? H * (.26 + Math.random() * .08) : H * (.66 + Math.random() * .08);
     spawnChargeNode(player.index, Math.max(W * .12, Math.min(W * .88, x)), sourceY);
   }
-  if (isMoon && hasSynergy(player, 'moonRepair')) repairShieldLayers(player, 1);
+  if (isMoon && hasSynergy(player, 'moonRepair') && repairShieldLayers(player, 1)) showSynergySignal(player, 'moonRepair');
   if (isMoon && hasSynergy(player, 'moonCharge')) {
     const nearest = state.chargeNodes.filter(node => node.owner === player.index)
       .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
     if (nearest) {
+      showSynergySignal(player, 'moonCharge');
       nearest.charge = Math.min(1, nearest.charge + .34);
       contactCue({ x: nearest.x, y: nearest.y, nx: 0, ny: -1 }, color, .28, 'restore');
     }
@@ -1209,10 +1361,14 @@ function update(dt, raw, now) {
     if (!state.roundIntro) { document.querySelector('#round-intro').classList.add('hidden'); state.serveBall = null; }
   }
   if (state.roundIntro > .62) { updateParticles(dt); return; }
+  if (!state.roundIntro && !state.zooMode && !storySeen.has('synergy:6-5')) {
+    for (const player of state.players) {
+      if (player.skinHalves?.[0] === 6 && player.skinHalves[1] === 5 && player.satellites?.some(Boolean)) showSynergySignal(player, 'moonGrowth');
+    }
+  }
   if (!state.roundIntro && state.mode === 'ai') updateAI(dt);
   for (const player of state.players) {
     const moveStats = statsFor(player), touchAxis = state.mobileMoveAxis[player.index], axis = Math.hypot(touchAxis.x, touchAxis.y) > .08 ? touchAxis : keyboardAxis(player.index), axisLength = Math.hypot(axis.x, axis.y);
-    if (axisLength > .08) { player.targetX += axis.x / axisLength * moveStats.moveSpeedX * dt; player.targetY += axis.y / axisLength * moveStats.moveSpeedY * dt; const target = clampTarget(player.index, player.targetX, player.targetY); player.targetX = target.x; player.targetY = target.y; }
     const slowedByField = state.slowFields.some(field => field.owner !== player.index && field.life > 0
       && Math.hypot(field.x - player.x, field.y - player.y) <= field.radius);
     const opponent = state.players[1 - player.index];
@@ -1220,6 +1376,11 @@ function update(dt, raw, now) {
     const coneSlow = chillRank && inChillCone(opponent, player, chillRank) ? chillSpeedMultiplier(chillRank) : 1;
     const moonSlow = player.moonSlowTimer > 0 ? .72 : 1;
     const moveScale = Math.min(slowedByField ? .62 : 1, coneSlow, moonSlow) * (player.reflectBoostTimer > 0 ? 1.32 : 1);
+    if (axisLength > .08) {
+      // A direction is held for this frame only. Never queue travel through a slow field.
+      player.targetX = player.x + axis.x / axisLength * moveStats.moveSpeedX * moveScale * dt;
+      player.targetY = player.y + axis.y / axisLength * moveStats.moveSpeedY * moveScale * dt;
+    }
     const priorX = player.x, priorY = player.y, dx = player.targetX - player.x, dy = player.targetY - player.y;
     player.previousX = priorX; player.previousY = priorY;
     const travelTime = Math.hypot(dx / (moveStats.moveSpeedX * moveScale), dy / (moveStats.moveSpeedY * moveScale)), moveRatio = travelTime > dt ? dt / travelTime : 1;
@@ -1249,7 +1410,12 @@ function update(dt, raw, now) {
     else player.deflectGrow = Math.max(0, (player.deflectGrow || 0) - dt * 38);
     for (let segment = 0; segment < player.shieldBars.length; segment++) if (player.shieldTimers[segment] > 0) {
       player.shieldTimers[segment] = Math.max(0, player.shieldTimers[segment] - dt * (player.wardRegenBoost > 0 ? 1.55 : 1));
-      if (!player.shieldTimers[segment]) { player.shieldBars[segment] = true; player.shieldLayerHits[segment] = 1 + statsFor(player).plateLayers; burst(guardBarCenter(player, segment), player.index ? 48 : H - 48, player.index ? '#ff7770' : '#69caff', 12); sound('block', player.index); }
+      if (!player.shieldTimers[segment]) {
+        player.shieldBars[segment] = true;
+        player.shieldLayerHits[segment] = 1 + statsFor(player).plateLayers;
+        contactCue({ x: guardBarCenter(player, segment), y: shieldY(player) }, player.index ? '#ff7770' : '#69caff', .26, 'restore');
+        sound('tick', player.index);
+      }
     }
     const moonStats = statsFor(player);
     for (let moon = 0; moon < player.satellites.length; moon++) if (!player.satellites[moon] && player.satelliteTimers?.[moon] > 0) {
@@ -1351,6 +1517,7 @@ function update(dt, raw, now) {
         return Math.hypot(previousBallX + dx * t - node.x, previousBallY + dy * t - node.y) <= ball.radius + 10;
       })());
       if (sourceIndex >= 0) {
+        showSynergySignal(state.players[ball.owner], 'destroySources');
         const [destroyed] = state.chargeNodes.splice(sourceIndex, 1);
         state.shotImpacts.push({ x: destroyed.x, y: destroyed.y, life: .28, max: .28, moonFlash: true, color: ball.owner ? '#ff7770' : '#69caff' });
         burst(destroyed.x, destroyed.y, ball.owner ? '#ff7770' : '#69caff', 8);
@@ -1439,6 +1606,7 @@ function update(dt, raw, now) {
       ball.vx *= -1;
       ball.wallBounces = (ball.wallBounces || 0) + 1;
       const owner = state.players[ball.owner];
+      if (hasSynergy(owner, 'strongRicochet')) showSynergySignal(owner, 'strongRicochet');
       const ricochetBoost = (1 + ricochetRate(ball.bounce || 0)) * (hasSynergy(owner, 'strongRicochet') ? 1.18 : 1);
       if (ricochetBoost > 1) {
         const speed = Math.hypot(ball.vx, ball.vy);
@@ -1456,7 +1624,6 @@ function update(dt, raw, now) {
     const shieldHit = shieldLineCrossing(ball, previousBallX, previousBallY, ball.x, ball.y);
     if (shieldHit) {
       const { player: defender, x: impactX, playerX } = shieldHit;
-      const winner = 1 - defender.index;
       const cornerLevel = statsFor(defender).cornerGuards;
       const cornerIndex = impactX < W / 2 ? 0 : 1;
       const cornerReach = 30 + ball.radius + cornerLevel * 12;
@@ -1469,9 +1636,11 @@ function update(dt, raw, now) {
         ball.vy = (defender.index === 0 ? -1 : 1) * Math.abs(ball.vy) * 1.12;
         ball.vx = cornerIndex === 0 ? Math.abs(ball.vx) * 1.06 + 72 : -Math.abs(ball.vx) * 1.06 - 72;
         attuneBall(ball, defender.index);
-        ball.x = cornerIndex === 0 ? 28 + ball.radius : W - 28 - ball.radius;
-        ball.y = winner === 0 ? 31 + ball.radius : H - 31 - ball.radius; ball.ignorePlayer = defender.index; ball.ignoreTimer = .22; ball.trail = [];
-        burst(cornerIndex === 0 ? 34 : W - 34, defender.index ? 42 : H - 42, '#f5e8c7', 22); state.hitstop = Math.max(state.hitstop, .095); sound('block', defender.index);
+        ball.x = Math.max(28 + ball.radius, Math.min(W - 28 - ball.radius, impactX));
+        ball.y = reboundY(defender, ball.radius); ball.ignorePlayer = defender.index; ball.ignoreTimer = .22; ball.trail = [];
+        contactCue({ x: impactX, y: shieldY(defender) }, '#f5e8c7', .22, 'plate');
+        state.hitstop = Math.max(state.hitstop, .045);
+        sound('block', defender.index);
       } else if (guardSlot >= 0) {
         grantDeflectionEffects(defender);
         const attackerIndex = ball.owner, attackingShotSize = ball.shotSize || 0;
@@ -1482,10 +1651,11 @@ function update(dt, raw, now) {
           if (!defender.shieldLayerHits[guardSlot]) {
             const luckyPlate = hasSynergy(defender, 'plateReturn') && Math.random() < .3;
             if (luckyPlate) {
+              showSynergySignal(defender, 'plateReturn');
               defender.shieldLayerHits[guardSlot] = 1;
               defender.shieldBars[guardSlot] = true;
               defender.shieldTimers[guardSlot] = 0;
-              state.shotImpacts.push({ x: guardBarCenter(defender, guardSlot), y: defender.index ? 48 : H - 48, life: .4, max: .4, moonFlash: true, color: '#e4c36b' });
+              state.shotImpacts.push({ x: guardBarCenter(defender, guardSlot), y: shieldY(defender), life: .4, max: .4, moonFlash: true, color: '#e4c36b' });
             } else {
               defender.shieldBars[guardSlot] = false;
               defender.shieldTimers[guardSlot] = shieldRestoreDuration(defender);
@@ -1497,15 +1667,19 @@ function update(dt, raw, now) {
         const defenseStats = statsFor(defender);
         if (initialLayers > 0 && defenseStats.shieldSlow) { ball.vx *= 1 - defenseStats.shieldSlow; ball.vy *= 1 - defenseStats.shieldSlow; }
         repairShieldLayers(state.players[attackerIndex], statsFor(state.players[attackerIndex]).wallCounter);
-        ball.x = impactX; ball.y = winner === 0 ? 31 + ball.radius : H - 31 - ball.radius; ball.ignorePlayer = defender.index; ball.ignoreTimer = .22; ball.trail = [];
+        ball.x = impactX; ball.y = reboundY(defender, ball.radius); ball.ignorePlayer = defender.index; ball.ignoreTimer = .22; ball.trail = [];
         const strongHit = initialLayers > 1 || attackingShotSize > 0;
-        burst(impactX, defender.index ? 48 : H - 48, strongHit ? '#fff2bc' : (defender.index ? '#ff7770' : '#69caff'), strongHit ? 15 : 16); state.hitstop = Math.max(state.hitstop, strongHit ? .065 : .09); sound('block', defender.index);
+        const shattered = !defender.shieldBars[guardSlot];
+        const tint = strongHit ? '#fff2bc' : defender.index ? '#ff7770' : '#69caff';
+        contactCue({ x: impactX, y: shieldY(defender) }, tint, shattered ? .28 : .18, shattered ? 'fracture' : 'plate');
+        state.hitstop = Math.max(state.hitstop, shattered ? .065 : .035);
+        sound('block', defender.index);
       } else if (defender.armor > 0) {
         if (ball.pierce <= 0) grantDeflectionEffects(defender);
         defender.armor--; defender.lostArmor = defender.armor === 0; defender.hitFlash = .3; ball.vy = defender.index === 0 ? -Math.abs(ball.vy) : Math.abs(ball.vy); ball.vx *= .82;
         if (statsFor(defender).reflect) { const magnitude = Math.hypot(ball.vx, ball.vy), scale = (magnitude + 90 + statsFor(defender).reflect * 30) / magnitude; ball.vx *= scale; ball.vy *= scale; }
         attuneBall(ball, defender.index);
-        ball.x = impactX; ball.y = winner === 0 ? 31 + ball.radius : H - 31 - ball.radius; ball.ignorePlayer = defender.index; ball.ignoreTimer = .22; burst(ball.x, ball.y, '#fff', 26); sound('block', defender.index);
+        ball.x = impactX; ball.y = reboundY(defender, ball.radius); ball.ignorePlayer = defender.index; ball.ignoreTimer = .22; burst(ball.x, ball.y, '#fff', 26); sound('block', defender.index);
       }
     }
     const topBreach = ball.vy < 0 && previousBallY >= 30 + ball.radius && ball.y < 30 + ball.radius;
@@ -1526,28 +1700,86 @@ function update(dt, raw, now) {
 }
 
 function updateAI(dt) {
-  const profile = aiDifficulties[state.aiDifficulty] || aiDifficulties[0];
-  const ai = state.players[1];
-  let ball;
-  for (const shot of state.shots) {
-    if (shot.serveTimer <= 0 && shot.vy < 0 && (!ball || shot.y <= ball.y)) ball = shot;
+  const profile = opponents[state.aiDifficulty];
+  const ai = state.players[1], rival = state.players[0];
+  const mind = state.mind;
+  mind.time += dt;
+  mind.wait -= dt;
+  // Echo follows the other player's path a beat late, with a bounded history.
+  if (profile.style === 'echo' && mind.time >= mind.sampleAt) {
+    mind.sampleAt = mind.time + .05;
+    mind.memory.push({ x: W - rival.x, y: H - rival.y });
+    if (mind.memory.length > 9) mind.memory.shift();
   }
-  if (ball) {
-    state.aiThink -= dt;
-    if (state.aiThink <= 0) { state.aiAimOffset = (Math.random() * 2 - 1) * W * profile.error; state.aiThink = .38 + (1 / profile.reaction) * .22; }
-    const targetY = Math.max(45, Math.min(MID - 50, ball.y - H * .14));
-    const t = Math.max(0, (targetY - ball.y) / Math.min(-120, ball.vy)) * profile.prediction;
-    const min = 34, max = W - 34, span = max - min;
-    let projected = ball.x + ball.vx * t + state.aiAimOffset, folded = ((projected - min) % (span * 2) + span * 2) % (span * 2);
-    if (folded > span) folded = span * 2 - folded;
-    const blend = Math.min(1, dt * profile.reaction * 1.6);
-    ai.targetX += (min + folded - ai.targetX) * blend; ai.targetY += (targetY - ai.targetY) * blend;
-  } else {
-    state.aiThink = 0;
-    const node = state.chargeNodes.find(item => item.owner === 1);
-    const targetX = node ? node.x : W / 2, targetY = node ? node.y : H * .24, blend = Math.min(1, dt * profile.reaction * 1.4);
-    ai.targetX += (targetX - ai.targetX) * blend; ai.targetY += (targetY - ai.targetY) * blend;
+  if (mind.wait <= 0) {
+    mind.wait = .06 + .34 / profile.reaction;
+    const source = state.chargeNodes.find(node => node.owner === 1 && !(node.cooldown > 0));
+    let x = source?.x ?? W / 2, y = source?.y ?? H * .24;
+    let line = .25;
+    switch (profile.style) {
+      case 'wander':
+        if (!source) x += W * .23 * Math.sin(mind.time * 1.6);
+        line = .25 + .055 * Math.sin(mind.time * 1.6);
+        break;
+      case 'watch':
+        line = .15;
+        if (!source || source.y > H * .26) {
+          x = W / 2;
+          y = H * line;
+        }
+        break;
+      case 'hunt':
+        line = .32;
+        if (!source) { x = W - rival.x; y = H * line; }
+        break;
+      case 'fold':
+        line = mind.time % 3 < 1.5 ? .31 : .19;
+        if (!source) x = W * .5 + (rival.x - W * .5) * .45;
+        break;
+      case 'echo':
+        ({ x, y } = mind.memory[0]);
+        line = Math.max(.16, Math.min(.34, y / H));
+        break;
+    }
+    let threat = null, earliest = Infinity;
+    for (const shot of state.shots) {
+      if (shot.serveTimer > 0 || shot.vy >= 0 || shot.y < 42) continue;
+      const eta = (shot.y - 42) / -shot.vy;
+      if (eta < earliest) { earliest = eta; threat = shot; }
+    }
+    const pressing = mind.time > 20 && (profile.style === 'fold' || profile.style === 'echo');
+    if (pressing && source && earliest > .55) {
+      x = source.x;
+      y = source.y;
+    } else if (threat && (profile.style !== 'echo' || earliest < .94)) {
+      y = Math.max(50, Math.min(H * line, threat.y - 25));
+      const t = Math.max(0, (threat.y - y) / -threat.vy) * profile.prediction;
+      const edge = 28 + threat.radius, span = W - 2 * edge;
+      const travel = threat.x - edge + threat.vx * t;
+      const folded = ((travel % (2 * span)) + 2 * span) % (2 * span);
+      if (mind.tracked !== threat || mind.time >= mind.correctAt) {
+        mind.error = (Math.random() * 2 - 1) * W * profile.error;
+        mind.correctAt = mind.time + .46;
+        mind.tracked = threat;
+      }
+      x = edge + Math.min(folded, 2 * span - folded) + mind.error;
+      // Strike off-centre to direct a return into the uncovered side.
+      if (profile.style === 'hunt') x += Math.sign(rival.x - W / 2) * playerRadius(ai) * .36;
+      if (profile.style === 'echo') x += Math.sign(rival.x - W / 2) * playerRadius(ai) * .34;
+      // Break repeating rallies by risking a progressively wider, angled return.
+      if (profile.style === 'echo' || profile.style === 'fold') {
+        const risk = Math.min(1, Math.max(0, (mind.time - 18) / 27));
+        const side = Math.sign(rival.x - W / 2 || 1);
+        const cut = Math.floor(mind.time / 3) % 2 ? 1 : -.72;
+        x += side * playerRadius(ai) * risk * cut * 1.08;
+      }
+      if (profile.style === 'fold') x += Math.sign(rival.x + rival.vx * .12 - W / 2) * playerRadius(ai) * .32;
+    }
+    mind.goal = clampTarget(1, x, y);
   }
+  const blend = 1 - Math.exp(-dt * profile.reaction * 1.65);
+  ai.targetX += (mind.goal.x - ai.targetX) * blend;
+  ai.targetY += (mind.goal.y - ai.targetY) * blend;
 }
 
 function updateChargeNodes(dt) {
@@ -1556,7 +1788,7 @@ function updateChargeNodes(dt) {
     if (state.chargeNodes.filter(node => node.owner === owner).length >= nodeLimit) continue;
     state.nodeSpawnTimers[owner] -= dt;
     if (state.nodeSpawnTimers[owner] > 0) continue;
-    const chance = Math.min(.9, (.084 + stats.nodeChance) * stats.nodeChanceMultiplier) * .5;
+    const chance = sourceChance(stats.nodeChance, stats.nodeChanceMultiplier);
     if (Math.random() < chance) {
       const y = owner ? H * (.12 + Math.random() * .26) : H * (.62 + Math.random() * .26);
       const node = spawnChargeNode(owner, W * (.12 + Math.random() * .76), y);
@@ -1580,6 +1812,7 @@ function updateChargeNodes(dt) {
       if (node.persistent) rate *= hasSynergy(player, 'persistentSources') ? .62 : .42;
       else if (hasSynergy(player, 'persistentSources')) rate *= .72;
       if (moonGenerating) rate *= 1.65;
+      if (moonGenerating) showSynergySignal(player, 'moonSources');
       node.charge = Math.min(1, node.charge + dt * rate);
     }
     else node.charge = Math.max(0, node.charge - dt * .08);
@@ -1587,9 +1820,12 @@ function updateChargeNodes(dt) {
     const angle = chargeNodeAim(node, player);
     const speed = (345 + (stats.shotSpeed + stats.launchSpeed) * .28) * (1 + stats.launchRate + stats.nodeShotRate), emergence = Math.max(.38, 1.4 - stats.spawnSpeed);
     const ball = { x: node.x, y: node.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, owner: node.owner, radius: Math.max(6, 8 + stats.shotSize * .55), baseRadius: Math.max(6, 8 + stats.shotSize * .55), serveTimer: emergence, serveDuration: emergence, age: 0, travelled: 0, trail: [], trailLimit: 12, wallBounces: 0, nodeShot: true };
-    attuneBall(ball, node.owner); state.shots.push(ball); repairShieldLayers(player, stats.sourceRepair + (hasSynergy(player, 'sourceRepair') ? 1 : 0)); spawnBallEffect(node.x, node.y, node.owner);
+    attuneBall(ball, node.owner); state.shots.push(ball);
+    const solarRepair = hasSynergy(player, 'sourceRepair');
+    if (repairShieldLayers(player, stats.sourceRepair + (solarRepair ? 1 : 0)) && solarRepair) showSynergySignal(player, 'sourceRepair');
+    spawnBallEffect(node.x, node.y, node.owner);
     burst(node.x, node.y, node.owner ? '#ff7770' : '#69caff', 14); sound('throw', node.owner);
-    if (node.persistent || Math.random() < (node.persistentChance || 0)) { node.persistent = true; node.charge = 0; node.cooldown = 1.35; }
+    if (node.persistent || Math.random() < (node.persistentChance || 0)) { if (hasSynergy(player, 'persistentSources')) showSynergySignal(player, 'persistentSources'); node.persistent = true; node.charge = 0; node.cooldown = 1.35; }
     else state.chargeNodes.splice(i, 1);
     state.nodeSpawnTimers[node.owner] = Math.max(.25, .95 + Math.random() * .55 - stats.spawnCooldown);
   }
@@ -1728,7 +1964,7 @@ function finishRound(winner, breach = null) {
   if (matchEnd) {
     state.matchWinner = winner; state.campaignWins[winner]++;
     const synergy = planetSynergy(playerSkinHalves(state.players[winner]));
-    if (synergy && !career.synergies.includes(synergy.key)) {
+    if ((state.mode === 'pvp' || winner === 0) && synergy && !career.synergies.includes(synergy.key)) {
       career.synergies.push(synergy.key);
       newlyUnlockedSynergy = synergy;
       try { localStorage.setItem(CAREER_KEY, JSON.stringify(career)); } catch {}
@@ -1761,12 +1997,14 @@ function continueFromCurtain() {
   else if (state.phase === 'round-result') startRound();
 }
 
+let arenaPulseTimer = 0;
 function pulseArena(className, damagedPlayer = null) {
+  clearTimeout(arenaPulseTimer);
   arenaWrap.classList.remove('impact', 'shot-fired', 'shot-clash', 'damage-blue', 'damage-red');
   void arenaWrap.offsetWidth;
   arenaWrap.classList.add(className);
   if (damagedPlayer !== null) arenaWrap.classList.add(damagedPlayer ? 'damage-red' : 'damage-blue');
-  window.setTimeout(() => arenaWrap.classList.remove(className, 'damage-blue', 'damage-red'), className === 'impact' ? 600 : 260);
+  arenaPulseTimer = window.setTimeout(() => arenaWrap.classList.remove(className, 'damage-blue', 'damage-red'), className === 'impact' ? 600 : 260);
 }
 
 function startRewardPhase() {
@@ -1776,19 +2014,19 @@ function startRewardPhase() {
 
 function showUpgradePhase(initial = false) {
   state.initialUpgradePhase = initial;
+  const story = document.querySelector('#upgrade-story'), unlocked = initial ? null : state.newlyUnlockedSynergy;
+  story.textContent = unlocked ? `${unlocked.name} · ${unlocked.text}` : '';
+  story.classList.toggle('hidden', !unlocked);
+  screens.upgrade.classList.remove('local-player-two-view');
   state.upgradeChoices = [null, null]; state.upgradeFocus = [0, 0]; state.upgradePrevious = [null, null];
   state.upgradeOffers = state.players.map((player, index) => {
-    let offers = offerFor(player, index === state.matchWinner);
-    if (!offers.length && Object.keys(player.cards).length) {
-      if (state.mode === 'ai' && index === 1) {
-        player.cards = {};
-        offers = offerFor(player, false);
-      } else {
-        player.rosterResetPoints = (player.rosterResetPoints || 0) + 1;
-        player.cards = {};
-        offers = offerFor(player, false);
-      }
+    const winner = index === state.matchWinner;
+    const offers = offerFor(player, winner);
+    if (winner && offers.length && offers.every(card => !player.cards[card.id]) && (index === 0 || state.mode === 'pvp')) {
+      player.rosterResetPoints++;
     }
+    // A completely exhausted pool must never erase the player's build.
+    if (!offers.length) state.upgradeChoices[index] = 'pass';
     return offers;
   });
   switchScreen('upgrade');
@@ -1806,19 +2044,28 @@ function showUpgradePhase(initial = false) {
     document.querySelector(`#upgrade-role-${side}`).textContent = index === 1 && state.mode === 'ai' ? 'ВЫБИРАЕТ' : '';
     renderOffers(index);
     const resetButton = document.querySelector(`#upgrade-reset-${side}`);
-    resetButton.classList.toggle('hidden', !(state.players[index].rosterResetPoints > 0));
-    resetButton.disabled = state.upgradeChoices[1 - index] !== null;
-    resetButton.textContent = `Перезапустить ростер · ${state.players[index].rosterResetPoints} ${resetPointLabel(state.players[index].rosterResetPoints)}`;
+    const alternatives = offerPool(state.players[index], index === state.matchWinner).length > state.upgradeOffers[index].length;
+    resetButton.classList.toggle('hidden', !alternatives || !state.players[index].rosterResetPoints);
+    resetButton.disabled = Boolean(state.upgradeChoices[index]);
+    resetButton.textContent = `Сменить карты · ${state.players[index].rosterResetPoints} ${resetPointLabel(state.players[index].rosterResetPoints)}`;
   });
   const aiSide = document.querySelector('#upgrade-side-two');
   aiSide.classList.toggle('opponent-view', state.mode === 'ai');
-  aiSide.classList.toggle('ai-thinking', state.mode === 'ai');
+  aiSide.classList.toggle('ai-thinking', state.mode === 'ai' && !state.upgradeChoices[1]);
+  if (state.upgradeChoices.every(Boolean)) { scheduleUpgradeStart(); return; }
   if (state.mode === 'ai') {
     window.setTimeout(() => {
       if (state.phase === 'upgrade' && state.upgradeChoices[1] === null) chooseUpgrade(1, chooseAIOffer());
     }, 420);
   }
 }
+
+function syncUpgradePlayerView() {
+  const phonePortrait = window.matchMedia('(max-width:700px) and (orientation:portrait) and (pointer:coarse)').matches;
+  const redPlayerTurn = state.mode === 'pvp' && state.upgradeChoices[0] && !state.upgradeChoices[1];
+  screens.upgrade.classList.toggle('local-player-two-view', phonePortrait && redPlayerTurn);
+}
+window.addEventListener('resize', syncUpgradePlayerView, { passive: true });
 
 function resetPointLabel(count) { return count % 10 === 1 && count % 100 !== 11 ? 'очко' : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? 'очка' : 'очков'; }
 
@@ -1827,18 +2074,25 @@ function chooseAIOffer() {
   const branchWeight = { attack: 1.25, effects: 1.15, defense: stats.armor || stats.barrierWidth ? 1.25 : 1.8, spawn: stats.nodeChance ? 1.45 : 1.65, control: stats.satellites ? 1.25 : 1.75 };
   const index = state.upgradeOffers[1].map((card, offerIndex) => {
     const synergy = (card.id === 'ironcore' && stats.armor ? 1.5 : 0) + (card.id === 'platelayers' && stats.barrierWidth ? .6 : 0) + (card.id === 'twinmoon' && stats.satellites ? 1.1 : 0) + (card.id === 'nodeslots' && stats.nodeChance ? .7 : 0);
-    return { offerIndex, value: (branchWeight[card.branch] || 1) + synergy + Math.random() * .25 - (player.cards[card.id] || 0) * .08 };
+    const priority = ['spawn', 'defense', 'attack', 'effects', 'control'][state.aiDifficulty];
+    const echoPick = isEchoMatch() && state.players[0].cards[card.id];
+    return { offerIndex, value: (echoPick ? 1 : card.branch === priority ? .55 : 0) + (branchWeight[card.branch] || 1) + synergy + Math.random() * .25 - (player.cards[card.id] || 0) * .08 };
   }).sort((a, b) => b.value - a.value)[0]?.offerIndex ?? 0;
   return state.upgradeOffers[1][index]?.id;
 }
 
-function offerFor(player, winner) {
+function offerPool(player, winner) {
   const owned = Object.keys(player.cards).map(id => relics.find(card => card.id === id)).filter(Boolean);
   const level = playerLevel(), hasFeature = id => (player.cards[id] || 0) > 0 || (id === 'satellite' && statsFor(player).satellites > 0), available = relics.filter(card => level >= (relicUnlockLevels[card.id] || 1) && (!card.requires || hasFeature(card.requires)));
   let choices = winner ? owned.filter(card => player.cards[card.id] < (card.maxLevel || 3) && available.includes(card)) : available.filter(card => !player.cards[card.id]);
   if (!choices.length) choices = available.filter(card => !player.cards[card.id]);
   if (!choices.length) choices = owned.filter(card => player.cards[card.id] < (card.maxLevel || 3) && available.includes(card));
-  return shuffle(choices).slice(0, 3);
+  return choices;
+}
+
+function offerFor(player, winner, previous = []) {
+  const pool = shuffle(offerPool(player, winner));
+  return [...pool.filter(card => !previous.includes(card)), ...pool.filter(card => previous.includes(card))].slice(0, 3);
 }
 
 function relicIcon(stat, id = '') {
@@ -1918,6 +2172,10 @@ function relicIcon(stat, id = '') {
 function renderOffers(index) {
   const side = index ? 'two' : 'one', player = state.players[index], root = document.querySelector(`#card-offers-${side}`);
   root.innerHTML = '';
+  if (!state.upgradeOffers[index].length) {
+    root.innerHTML = '<p class="full-orbit">Все улучшения на пределе</p>';
+    return;
+  }
   state.upgradeOffers[index].forEach((card, offerIndex) => {
     const level = player.cards[card.id] || 0, button = document.createElement('button');
     button.className = `relic-card ${level ? '' : 'new-relic-card'} ${signatureRelics.has(card.id) ? 'signature-relic' : ''}`; button.type = 'button'; button.dataset.card = card.id;
@@ -1928,35 +2186,29 @@ function renderOffers(index) {
     button.style.setProperty('--offer-index', offerIndex);
     const startBonus = state.initialUpgradePhase && !player.startUpgradeBonusUsed ? Math.round(2 * planetBonusStrength(player, 'firstRelic')) : 0;
     const satelliteBonus = ['satellite', 'moonmass', 'moonreturn', 'twinmoon', 'orbitglass'].includes(card.id) && hasSynergy(player, 'satelliteLevel') && level === 0 ? 1 : 0;
-    const offeredRank = Math.min((card.maxLevel || 3) + startBonus, level + 1 + satelliteBonus + startBonus), stars = '★'.repeat(Math.max(1, Math.min(3, offeredRank)));
+    const offeredRank = startBonus ? 3 : Math.min(card.maxLevel || 3, level + 1 + satelliteBonus);
+    const stars = '★'.repeat(offeredRank);
     const description = relicDescription(card, offeredRank);
-    const action = level ? '<small class="relic-offer-action">Повысить ранг</small>' : '';
+    button.addEventListener('focus', () => { state.upgradeFocus[index] = offerIndex; });
+    const action = satelliteBonus && !startBonus ? '<small class="relic-offer-action">Лунный образ +1 ранг</small>' : level ? '<small class="relic-offer-action">Повысить ранг</small>' : '';
     button.innerHTML = `<span class="relic-icon">${relicIcon(card.stat, card.id)}</span><span class="relic-rank" aria-label="Ранг ${offeredRank}">${stars}</span><strong>${card.name}</strong><p>${description}</p>${action}<small class="relic-branch-tag">${relicBranches.find(branch => branch.id === card.branch)?.name || ''}</small>`;
     button.addEventListener('click', () => chooseUpgrade(index, card.id)); root.append(button);
   });
 }
 
 function resetUpgradeRoster(index) {
-  if (state.phase !== 'upgrade' || state.upgradeChoices[1 - index] !== null) return;
   const player = state.players[index];
-  if (!player || player.rosterResetPoints < 1) return;
-  const previous = state.upgradePrevious[index];
-  if (previous && state.upgradeChoices[index]) {
-    setRelicRank(player, previous.id, previous.level);
-    player.startUpgradeBonusUsed = previous.startBonusUsed;
-    state.upgradeChoices[index] = null;
-  }
+  if (state.phase !== 'upgrade' || state.upgradeChoices[index] || !player?.rosterResetPoints) return;
+  const previous = state.upgradeOffers[index];
+  const next = offerFor(player, index === state.matchWinner, previous);
+  if (!next.some(card => !previous.includes(card))) return;
   player.rosterResetPoints--;
-  player.cards = {};
-  state.upgradePrevious[index] = null;
-  state.upgradeOffers[index] = offerFor(player, false);
+  state.upgradeOffers[index] = next;
   state.upgradeFocus[index] = 0;
   renderOffers(index);
   const side = index ? 'two' : 'one', button = document.querySelector(`#upgrade-reset-${side}`);
   button.classList.toggle('hidden', player.rosterResetPoints < 1);
-  button.disabled = state.upgradeChoices[1 - index] !== null;
-  button.textContent = `Перезапустить ростер · ${player.rosterResetPoints} ${resetPointLabel(player.rosterResetPoints)}`;
-  document.querySelector(`#upgrade-role-${side}`).textContent = '';
+  button.textContent = `Сменить карты · ${player.rosterResetPoints} ${resetPointLabel(player.rosterResetPoints)}`;
   sound('upgrade', index);
 }
 
@@ -1992,14 +2244,14 @@ function chooseUpgrade(playerIndex, cardId) {
   const startBonus = state.initialUpgradePhase && !player.startUpgradeBonusUsed ? Math.round(2 * planetBonusStrength(player, 'firstRelic')) : 0;
   const satelliteRelics = ['satellite', 'moonmass', 'moonreturn', 'twinmoon', 'orbitglass'];
   const satelliteBonus = satelliteRelics.includes(card.id) && hasSynergy(player, 'satelliteLevel') && !(player.cards[card.id] || 0) ? 1 : 0;
-  setRelicRank(player, card.id, Math.min((card.maxLevel || 3) + startBonus, (player.cards[card.id] || 0) + 1 + satelliteBonus + startBonus));
+  setRelicRank(player, card.id, startBonus ? 3 : Math.min(card.maxLevel || 3, (player.cards[card.id] || 0) + 1 + satelliteBonus));
   if (state.initialUpgradePhase) player.startUpgradeBonusUsed = true;
   state.upgradeChoices[playerIndex] = cardId;
+  syncUpgradePlayerView();
   const side = playerIndex ? 'two' : 'one', root = document.querySelector(`#card-offers-${side}`);
   if (playerIndex === 1) document.querySelector('#upgrade-side-two').classList.remove('ai-thinking');
   document.querySelector(`#upgrade-role-${side}`).textContent = '';
-  document.querySelector(`#upgrade-reset-${side}`).disabled = state.upgradeChoices[1 - playerIndex] !== null;
-  document.querySelector(`#upgrade-reset-${playerIndex ? 'one' : 'two'}`).disabled = true;
+  document.querySelector(`#upgrade-reset-${side}`).disabled = true;
   root.querySelectorAll('.relic-card').forEach(button => {
     const selected = button.dataset.card === cardId;
     button.disabled = state.upgradeChoices[1 - playerIndex] !== null;
@@ -2023,9 +2275,13 @@ function scheduleUpgradeStart() {
 function showEnding(winner, reason = 'match') {
   let unlockedDifficulty = null;
   let newlyUnlockedPlanets = [];
-  if (state.mode === 'ai' && winner === 0) {
+  let firstEntityVictory = false;
+  const echoVictory = isEchoMatch() && winner === 0 && reason !== 'surrender';
+  if (echoVictory) markStorySeen('echo:home');
+  if (state.mode === 'ai' && winner === 0 && !isEchoMatch()) {
     career.difficultyWins ||= Array(aiDifficulties.length).fill(0);
     if (!(career.difficultyWins[state.aiDifficulty] || 0)) {
+      firstEntityVictory = reason !== 'surrender' && !state.zooMode;
       newlyUnlockedPlanets = ballSkins.filter((_, index) => skinDifficultyUnlocks[index] === state.aiDifficulty);
     }
     career.difficultyWins[state.aiDifficulty] = (career.difficultyWins[state.aiDifficulty] || 0) + 1;
@@ -2041,8 +2297,8 @@ function showEnding(winner, reason = 'match') {
   const unlockedSynergy = state.newlyUnlockedSynergy;
   if (unlockedSynergy) unlocks.insertAdjacentHTML('beforeend', `<span class="unlock-chip synergy-unlock"><b>СИНЕРГИЯ · ${unlockedSynergy.name}</b></span>`);
   state.newlyUnlockedSynergy = null;
-  if (newlyUnlockedPlanets.length) unlocks.insertAdjacentHTML('beforeend', newlyUnlockedPlanets.map(skin => `<span class="unlock-chip planet-unlock"><b>НОВАЯ ПЛАНЕТА · ${skin.name}</b></span>`).join(''));
-  if (unlockedDifficulty) unlocks.insertAdjacentHTML('beforeend', `<span class="unlock-chip difficulty-unlock"><b>НОВЫЙ СТАТУС · ${unlockedDifficulty}</b></span>`);
+  if (newlyUnlockedPlanets.length) unlocks.insertAdjacentHTML('beforeend', newlyUnlockedPlanets.map(skin => `<span class="unlock-chip planet-unlock"><b>${skinHalfGroups[0].includes(ballSkins.indexOf(skin)) ? 'ВНЕШНИЙ СЛОЙ' : 'ЯДРО'} · ${skin.name}</b></span>`).join(''));
+  if (unlockedDifficulty) unlocks.insertAdjacentHTML('beforeend', `<span class="unlock-chip difficulty-unlock"><b>НОВЫЙ КОНТАКТ · ${unlockedDifficulty}</b></span>`);
   const p1 = winner === 0, localDuel = state.mode === 'pvp', surrendered = reason === 'surrender', winnerTitle = surrendered ? 'ПЛАНЕТЫ ОСТАНОВИЛИСЬ' : localDuel ? `ПОБЕДИЛА ${p1 ? 'СИНЯЯ' : 'КРАСНАЯ'} ПЛАНЕТА` : p1 ? 'ПЛАНЕТА ВЫЖИЛА' : 'ТВОЯ ПЛАНЕТА УНИЧТОЖЕНА';
   const ending = document.querySelector('#ending');
   ending.classList.remove('defeat', 'victory', 'result-red', 'result-blue', 'local-result', 'surrender'); void ending.offsetWidth;
@@ -2050,6 +2306,10 @@ function showEnding(winner, reason = 'match') {
   ending.classList.add(p1 ? 'result-blue' : 'result-red'); ending.classList.toggle('local-result', localDuel);
   ending.style.setProperty('--result-accent', p1 ? '#4d9ab0' : '#bd533d');
   document.querySelector('#ending-title').textContent = winnerTitle;
+  const story = document.querySelector('#ending-story');
+  const finalRecord = !echoVictory && !state.startedComplete && reason !== 'surrender' && !state.zooMode && currentUniverseKey() === 'END' && markStorySeen('end-reveal');
+  story.textContent = echoVictory ? 'Впервые за всё это время вторая планета остановилась раньше тебя' : finalRecord ? 'На старой карте появилась первая планета. Она движется за твоей рукой' : firstEntityVictory ? entityLore[state.aiDifficulty].fragment + ([0, 1, 3].includes(state.aiDifficulty) ? '. В ключе вселенной слышен сигнал' : '') : '';
+  story.classList.toggle('hidden', !story.textContent);
   switchScreen('ending'); if (p1 && window.PLAIR?.score) window.PLAIR.score(5);
 }
 
@@ -2071,9 +2331,11 @@ function resizeCanvas() {
     state.shots.forEach(s => { scalePoint(s); s.vx *= sx; s.vy *= sy; s.trail.forEach(scalePoint); }); state.chargeNodes.forEach(scalePoint); state.blockNodes.forEach(scalePoint);
   state.pendingShots.forEach(s => { scalePoint(s.from); scalePoint(s.target); }); state.slowFields.forEach(scalePoint); state.particles.forEach(p => { scalePoint(p); p.vx *= sx; p.vy *= sy; });
     state.gestures.forEach(g => { scalePoint({ get x(){return g.x}, set x(v){g.x=v}, get y(){return g.y}, set y(v){g.y=v} }); scalePoint({ get x(){return g.startX}, set x(v){g.startX=v}, get y(){return g.startY}, set y(v){g.startY=v} }); });
-    state.ambient = Array.from({ length: 70 }, (_, i) => ({ x: (i * 157 + 37) % W, y: (i * 113 + 53) % H, size: i % 7 === 0 ? 2 : 1, phase: i * .7 }));
+    const starCount = window.matchMedia('(pointer:coarse)').matches ? 48 : 70;
+    state.ambient = Array.from({ length: starCount }, (_, i) => ({ x: (i * 157 + 37) % W, y: (i * 113 + 53) % H, size: i % 7 === 0 ? 2 : 1, phase: i * .7 }));
   }
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const coarseScreen = window.matchMedia('(pointer:coarse)').matches;
+  const dpr = Math.min(window.devicePixelRatio || 1, coarseScreen ? 1.5 : 2);
   const width = Math.round(rect.width * dpr), height = Math.round(rect.height * dpr);
   if (canvas.width !== width) canvas.width = width;
   if (canvas.height !== height) canvas.height = height;
@@ -2086,7 +2348,7 @@ function drawArena() {
   const now = performance.now(), time = now * .001;
   ctx.fillStyle = '#159ff20a'; ctx.fillRect(0, MID, W, H - MID); ctx.fillStyle = '#ff382f09'; ctx.fillRect(0, 0, W, MID);
   state.players.forEach(player => {
-    const color = player.index ? '#ff6158' : '#69caff', y = player.index ? 40 : H - 40;
+    const color = player.index ? '#ff6158' : '#69caff', y = shieldY(player);
     const geometry = guardGeometry(player);
     const left = guardLeft(player, geometry);
     ctx.save(); ctx.lineCap = 'square'; ctx.lineWidth = 5; ctx.shadowColor = color; ctx.shadowBlur = player.hitFlash > 0 ? 10 : 4;
@@ -2124,7 +2386,7 @@ function drawArena() {
       const directionX = side === 0 ? 1 : -1;
       // Red is at the top and opens down into the arena; blue mirrors it upward.
       const directionY = player.index === 1 ? 1 : -1;
-      const length = 18 + cornerLevel * 11, cornerY = player.index ? 40 : H - 40;
+      const length = 18 + cornerLevel * 11, cornerY = shieldY(player);
       ctx.save(); ctx.globalAlpha = .42; ctx.strokeStyle = color; ctx.lineWidth = 1.4 + cornerLevel * .35; ctx.shadowColor = color; ctx.shadowBlur = 5 + cornerLevel * 2; ctx.lineCap = 'square';
       ctx.beginPath(); ctx.moveTo(x, cornerY); ctx.lineTo(x + directionX * length, cornerY); ctx.lineTo(x + directionX * length, cornerY + directionY * length); ctx.stroke();
       ctx.restore();
@@ -2363,6 +2625,55 @@ function drawSecondPlanetSigil(skin, x, y, radius, color) {
   ctx.restore();
 }
 
+// Five fixed sectors of the planet's rim reflect investment in each branch.
+const enamel = ['#ffc277', '#ded5ff', '#effafa', '#a8efd1', '#fff0af'];
+function drawEngraving(player, radius, now) {
+  if (!player.engraving) return;
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  if (player.index) ctx.rotate(Math.PI);
+  const step = Math.PI * 2 / relicBranches.length;
+  for (let i = 0; i < player.engraving.length; i++) {
+    const rank = player.engraving[i];
+    if (!rank) continue;
+    const angle = -Math.PI / 2 + step * i;
+    const span = Math.min(.51, .14 + rank * .065);
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.strokeStyle = '#12262d';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.arc(0, 0, radius - 2, -span, span); ctx.stroke();
+    ctx.strokeStyle = enamel[i]; ctx.lineWidth = 1.7; ctx.stroke();
+    ctx.fillStyle = enamel[i];
+    if (rank >= 3) {
+      // The third rank cuts a branch-specific seal into the enamel.
+      ctx.save();
+      ctx.translate(radius - 6, 0);
+      ctx.strokeStyle = '#17272a'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (i === 0) { ctx.moveTo(3, 0); ctx.lineTo(-2, -3); ctx.lineTo(-2, 3); }
+      if (i === 1) { ctx.moveTo(3, 0); ctx.lineTo(0, -3); ctx.lineTo(-3, 0); ctx.lineTo(0, 3); }
+      if (i === 2) { ctx.rect(-2, -3, 4, 6); }
+      if (i === 3) { ctx.arc(0, 0, 2.8, 0, Math.PI * 2); }
+      if (i === 4) { ctx.ellipse(0, 0, 1.6, 4, .45, 0, Math.PI * 2); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else for (let n = 0; n < rank; n++) {
+      ctx.save();
+      ctx.rotate((n - (rank - 1) / 2) * .17);
+      ctx.fillRect(radius - 6, -.65, 2.5, 1.3);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  if (player.index && isEchoMatch()) {
+    ctx.strokeStyle = '#fff6db';
+    ctx.lineWidth = 1.3;
+    ctx.rotate(motionPreference.matches ? 0 : now * .0007);
+    ctx.beginPath(); ctx.ellipse(0, 0, radius * 1.25, radius * .32, 0, 0, 2 * Math.PI); ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawPlayer(player, now) {
   const color = player.index ? '#ff382f' : '#159ff2';
   const auraStrength = activeChillRank(player);
@@ -2446,6 +2757,7 @@ function drawPlayer(player, now) {
   }
   ctx.strokeStyle = '#f2f0e8'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(player.x, player.y, radius + 1, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = '#233536'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(player.x, player.y, radius + 3.2, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+  drawEngraving(player, radius, now);
   if (player.deflectGrow > .5) {
     ctx.save(); ctx.globalAlpha = Math.min(.75, player.deflectGrow / 18); ctx.strokeStyle = '#f3dfac'; ctx.lineWidth = 1.2 + Math.min(1.4, player.deflectGrow * .08); ctx.shadowColor = '#fff0c8'; ctx.shadowBlur = 8;
     ctx.beginPath(); ctx.arc(player.x, player.y, radius + 6, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
@@ -2493,6 +2805,7 @@ function drawShots(time) {
     const color = shot.owner ? '#bd533d' : '#4d9ab0';
     const trailViewer = state.players.find(player => player.index !== shot.owner && hasSynergy(player, 'enemyTrails'));
     if (trailViewer && shot.wallBounces > 0 && shot.trail.length > 1) {
+      if (!storySeen.has('synergy:2-7')) showSynergySignal(trailViewer, 'enemyTrails');
       const first = shot.trail[0];
       ctx.save(); ctx.globalAlpha *= .78; ctx.strokeStyle = trailViewer.index ? '#ff9b83' : '#8cddff'; ctx.lineWidth = Math.max(1.5, shot.radius * .32); ctx.setLineDash([2, 5]); ctx.lineDashOffset = -time * 18; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 8;
       ctx.beginPath(); ctx.moveTo(first.x, first.y); shot.trail.forEach(point => ctx.lineTo(point.x, point.y)); ctx.lineTo(shot.x, shot.y); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
@@ -2577,7 +2890,20 @@ function drawShotImpacts() {
       ctx.lineWidth = 1 + 2 * alpha;
       ctx.translate(impact.x, impact.y);
       ctx.beginPath();
-      if (kind === 'break' || kind === 'restore' || kind === 'guard') {
+      if (kind === 'plate' || kind === 'fracture') {
+        const reach = 6 + (1 - alpha ** 3) * 28;
+        const gap = kind === 'fracture' ? progress * 24 : 0;
+        for (const sign of [-1, 1]) {
+          ctx.moveTo(sign * gap, 0);
+          ctx.lineTo(sign * reach, 0);
+          if (gap) {
+            ctx.moveTo(sign * gap, -gap * .4);
+            ctx.lineTo(sign * gap, gap * .4);
+          }
+        }
+      } else if (kind === 'restore') {
+        ctx.arc(0, 0, 2 + alpha * 14, 0, Math.PI * 2);
+      } else if (kind === 'break' || kind === 'guard') {
         const radius = 3 + progress * (kind === 'break' ? 23 : 15);
         if (kind === 'break') ctx.setLineDash([3, 4]);
         ctx.arc(0, 0, radius, 0, Math.PI * 2);
@@ -2660,7 +2986,7 @@ music.volume = 0;
 music.muted = audioOptions.music === 0;
 let musicScene = '';
 let musicFadeFrame = 0;
-const MUSIC_LEVELS = { menu: .13, battle: .2, upgrade: .075, ending: .1 };
+const MUSIC_LEVELS = { menu: .085, battle: .085, upgrade: .058, ending: .075 };
 function syncMusic(scene = state.phase) {
   const nextScene = ['round-result', 'between'].includes(scene) ? 'battle'
     : ['menu', 'skins', 'roster'].includes(scene) ? 'menu'
@@ -2682,7 +3008,27 @@ function syncMusic(scene = state.phase) {
 }
 document.addEventListener('pointerdown', () => syncMusic(state.phase), { once: true, passive: true });
 document.addEventListener('keydown', () => syncMusic(state.phase), { once: true });
-function sound(kind, index = 0) {
+// Root, interval, envelope length, pitch glide and waveform for each component.
+const voices = [
+  [247, 1.5, .15, 1.35, 'triangle'], [330, 2, .30, .92, 'sine'],
+  [294, 1.25, .12, .72, 'triangle'], [392, 1.5, .18, 1.22, 'sine'],
+  [196, 2.5, .29, 1.12, 'sine'], [440, 1.2, .36, .86, 'sine'],
+  [220, 1.33, .18, .64, 'triangle'], [370, 2, .23, 1.5, 'triangle']
+];
+function chime(start, hz, end, length, volume, wave = 'sine') {
+  const osc = audio.createOscillator(), envelope = audio.createGain();
+  osc.type = wave;
+  osc.frequency.setValueAtTime(hz, start);
+  osc.frequency.exponentialRampToValueAtTime(end, start + length * .7);
+  envelope.gain.setValueAtTime(.0001, start);
+  envelope.gain.exponentialRampToValueAtTime(volume, start + .008);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + length);
+  osc.connect(envelope);
+  envelope.connect(sfxOutput);
+  osc.start(start);
+  osc.stop(start + length + .01);
+}
+function sound(kind, index = 0, component = null) {
   if (!audioOptions.sfx) return;
   try {
     audio ||= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume();
@@ -2691,31 +3037,40 @@ function sound(kind, index = 0) {
       sfxOutput.gain.value = audioOptions.sfx;
       sfxOutput.connect(audio.destination);
     }
+    if (kind === 'lastOrbit' || kind === 'signal') {
+      const phrase = kind === 'signal' ? [294, 440, 588] : [196, 147, 98];
+      phrase.forEach((hz, i) => chime(audio.currentTime + i * .135, hz, hz * .99, .56, .055, 'triangle'));
+      return;
+    }
+    if (kind === 'component' || kind === 'throw' || kind === 'planetHit') {
+      const player = state.players[index];
+      const [shell, core] = playerSkinHalves(player);
+      const lead = component ?? (kind === 'throw' ? core : shell) ?? 0;
+      const [root, harmonic, decay, sweep, wave] = voices[lead];
+      const pitch = root * (index ? .75 : 1);
+      const start = audio.currentTime;
+      const preview = kind === 'component';
+      const trim = Math.sqrt(.22 / decay) * (wave === 'triangle' ? 1.13 : 1);
+      chime(start, pitch, pitch * sweep, decay, (preview ? .078 : .102) * trim, wave);
+      const tail = voices[preview ? lead : (kind === 'throw' ? shell : core) ?? lead];
+      chime(start + .023, tail[0] * harmonic * (index ? .75 : 1), tail[0], tail[2], .028, tail[4]);
+      if (!preview && index === 1 && isEchoMatch()) chime(start + .115, pitch, pitch * sweep, decay, .024);
+      return;
+    }
     if (kind === 'defeat') {
       const now = audio.currentTime;
       const low = audio.createOscillator(), lowGain = audio.createGain();
       low.type = 'sine'; low.frequency.setValueAtTime(76, now); low.frequency.exponentialRampToValueAtTime(31, now + .72);
-      lowGain.gain.setValueAtTime(.0001, now); lowGain.gain.exponentialRampToValueAtTime(.28, now + .018); lowGain.gain.exponentialRampToValueAtTime(.0001, now + .76);
+      lowGain.gain.setValueAtTime(.0001, now); lowGain.gain.exponentialRampToValueAtTime(.14, now + .018); lowGain.gain.exponentialRampToValueAtTime(.0001, now + .76);
       low.connect(lowGain); lowGain.connect(sfxOutput); low.start(now); low.stop(now + .78);
       const crash = audio.createOscillator(), filter = audio.createBiquadFilter(), crashGain = audio.createGain();
       crash.type = 'sawtooth'; crash.frequency.setValueAtTime(index ? 176 : 148, now); crash.frequency.exponentialRampToValueAtTime(42, now + .46);
       filter.type = 'lowpass'; filter.frequency.setValueAtTime(980, now); filter.frequency.exponentialRampToValueAtTime(260, now + .54); filter.Q.value = .8;
-      crashGain.gain.setValueAtTime(.0001, now); crashGain.gain.exponentialRampToValueAtTime(.12, now + .012); crashGain.gain.exponentialRampToValueAtTime(.0001, now + .56);
+      crashGain.gain.setValueAtTime(.0001, now); crashGain.gain.exponentialRampToValueAtTime(.065, now + .012); crashGain.gain.exponentialRampToValueAtTime(.0001, now + .56);
       crash.connect(filter); filter.connect(crashGain); crashGain.connect(sfxOutput); crash.start(now); crash.stop(now + .58);
       return;
     }
-    if (kind === 'planetHit') {
-      const now = audio.currentTime, base = index ? 218 : 262;
-      const body = audio.createOscillator(), bodyGain = audio.createGain();
-      body.type = 'sine'; body.frequency.setValueAtTime(base, now); body.frequency.exponentialRampToValueAtTime(base * 1.28, now + .035); body.frequency.exponentialRampToValueAtTime(base * .62, now + .34);
-      bodyGain.gain.setValueAtTime(.0001, now); bodyGain.gain.exponentialRampToValueAtTime(.12, now + .012); bodyGain.gain.exponentialRampToValueAtTime(.0001, now + .36);
-      body.connect(bodyGain); bodyGain.connect(sfxOutput); body.start(now); body.stop(now + .38);
-      const overtone = audio.createOscillator(), overtoneGain = audio.createGain();
-      overtone.type = 'triangle'; overtone.frequency.setValueAtTime(base * 2.15, now); overtone.frequency.exponentialRampToValueAtTime(base * 1.45, now + .19);
-      overtoneGain.gain.setValueAtTime(.0001, now); overtoneGain.gain.exponentialRampToValueAtTime(.026, now + .009); overtoneGain.gain.exponentialRampToValueAtTime(.0001, now + .2);
-      overtone.connect(overtoneGain); overtoneGain.connect(sfxOutput); overtone.start(now); overtone.stop(now + .22);
-      return;
-    }
+
     const osc = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime;
     const tones = { throw: [index ? 145 : 235, .13, 'sawtooth'], hit: [72, .29, 'sawtooth'], block: [390, .1, 'square'], pickup: [680, .1, 'sine'], spawn: [245, .04, 'sine'], ballSpawn: [280, .16, 'sine'], return: [350, .06, 'triangle'], tick: [190, .035, 'sine'], ui: [370, .055, 'sine'], select: [index ? 440 : 510, .09, 'sine'], upgrade: [index ? 490 : 560, .14, 'triangle'] };
     const [freq, duration, type] = tones[kind] || tones.tick; osc.type = type; osc.frequency.setValueAtTime(freq, now);
@@ -2727,7 +3082,14 @@ function sound(kind, index = 0) {
   } catch {}
 }
 function vibrate(ms) { if ('vibrate' in navigator) navigator.vibrate(ms); }
-function shuffle(items) { return [...items].sort(() => Math.random() - .5); }
+function shuffle(items) {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
 
 function battleRotated() { return document.querySelector('#battle').classList.contains('local-player-two-view') && window.matchMedia('(max-width:700px) and (orientation: portrait) and (pointer: coarse)').matches; }
 function stickValue(stick, event) {
@@ -2780,7 +3142,7 @@ function resetMenuPlanet() {
   menuPlanet?.style.setProperty('--menu-planet-shift-y', '0px');
 }
 function followMenuPlanet(event) {
-  if (!menuPlanet || state.phase !== 'menu' || event.pointerType === 'touch') return;
+  if (!menuPlanet || motionPreference.matches || state.phase !== 'menu' || event.pointerType === 'touch') return;
   const bounds = menuPlanet.getBoundingClientRect();
   const centerX = bounds.left + bounds.width / 2, centerY = bounds.top + bounds.height / 2;
   const dx = event.clientX - centerX, dy = event.clientY - centerY;
@@ -2878,6 +3240,10 @@ function openExitConfirm(event) {
   if (isPauseOpen()) return;
   exitConfirmOpener = event.currentTarget;
   exitWasRunning = state.running;
+  state.gestures.clear();
+  state.stickPointers.fill(null);
+  state.mobileMoveAxis = [{ x: 0, y: 0 }, { x: 0, y: 0 }];
+  touchControls.querySelectorAll('.stick-knob').forEach(knob => { knob.style.transform = ''; });
   state.running = false;
   state.keys.clear();
   exitConfirm.classList.remove('hidden');
@@ -2888,7 +3254,7 @@ function closeExitConfirm() {
   if (exitWasRunning) {
     state.running = true;
     state.lastTime = performance.now();
-    requestAnimationFrame(loop);
+    scheduleBattleFrame();
   } else if (state.phase === 'upgrade' && !state.startDuelTimer && state.upgradeChoices.every(Boolean)) {
     scheduleUpgradeStart();
   } else if (['round-result', 'between'].includes(state.phase) && !state.continueTimer) {
@@ -2926,29 +3292,37 @@ document.addEventListener('keydown', event => {
     return;
   }
   const code = event.code;
+  // Respect native activation of tab-focused menu controls.
+  if ((code === 'Enter' || code === 'Space') && event.target instanceof HTMLButtonElement && !event.target.matches('.relic-card')) return;
   if (state.phase === 'battle' && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(code)) {
     state.keys.add(code); event.preventDefault(); return;
   }
   if (state.phase === 'skins') {
     const player = state.selectingPlayer;
-    const left = player === 0 ? code === 'KeyA' : code === 'ArrowLeft', right = player === 0 ? code === 'KeyD' : code === 'ArrowRight';
-    const up = player === 0 ? code === 'KeyW' : code === 'ArrowUp', down = player === 0 ? code === 'KeyS' : code === 'ArrowDown';
+    const solo = state.mode === 'ai';
+    const left = (player === 0 && code === 'KeyA') || ((solo || player === 1) && code === 'ArrowLeft');
+    const right = (player === 0 && code === 'KeyD') || ((solo || player === 1) && code === 'ArrowRight');
+    const up = (player === 0 && code === 'KeyW') || ((solo || player === 1) && code === 'ArrowUp');
+    const down = (player === 0 && code === 'KeyS') || ((solo || player === 1) && code === 'ArrowDown');
     if (left || right) { event.preventDefault(); state.skinHalfFocus = left ? 0 : 1; renderSkinPicker(); return; }
     if (up || down) { event.preventDefault(); moveSkinSelection(up ? -1 : 1); return; }
-    if (!event.repeat && ((player === 0 && code === 'Space') || (player === 1 && code === 'Enter'))) { event.preventDefault(); sound('ui', player); confirmSkinSelection(); }
+    if (!event.repeat && ((player === 0 && code === 'Space') || ((solo || player === 1) && code === 'Enter'))) { event.preventDefault(); sound('ui', player); confirmSkinSelection(); }
     return;
   }
   if (state.phase === 'upgrade') {
     const bluePrev = ['KeyA', 'KeyW'].includes(code), blueNext = ['KeyD', 'KeyS'].includes(code);
     const redPrev = ['ArrowLeft', 'ArrowUp'].includes(code), redNext = ['ArrowRight', 'ArrowDown'].includes(code);
     if (bluePrev || blueNext) { event.preventDefault(); moveUpgradeFocus(0, bluePrev ? -1 : 1); return; }
-    if (redPrev || redNext) { event.preventDefault(); moveUpgradeFocus(1, redPrev ? -1 : 1); return; }
+    if (redPrev || redNext) { event.preventDefault(); moveUpgradeFocus(state.mode === 'ai' ? 0 : 1, redPrev ? -1 : 1); return; }
     if (!event.repeat && code === 'Space') { event.preventDefault(); activateUpgrade(0); return; }
-    if (!event.repeat && code === 'Enter' && state.mode === 'pvp') { event.preventDefault(); activateUpgrade(1); }
+    if (!event.repeat && code === 'Enter') { event.preventDefault(); activateUpgrade(state.mode === 'ai' ? 0 : 1); }
   }
 });
 document.addEventListener('keyup', event => state.keys.delete(event.code));
-window.addEventListener('blur', () => state.keys.clear());
+window.addEventListener('blur', () => {
+  state.keys.clear();
+  if (state.running && state.phase === 'battle') openExitConfirm({ currentTarget: document.querySelector('#back-to-menu') });
+});
 document.querySelector('#upgrade-menu').addEventListener('click', openExitConfirm);
 document.querySelector('#upgrade-reset-one').addEventListener('click', () => resetUpgradeRoster(0));
 document.querySelector('#upgrade-reset-two').addEventListener('click', () => resetUpgradeRoster(1));

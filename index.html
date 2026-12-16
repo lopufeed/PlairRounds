@@ -12,8 +12,40 @@
   <body>
     <main class="app">
       <section id="menu" class="screen menu-screen">
-        <div class="title-art" aria-hidden="true"><span class="planet planet-red"></span><span class="planet planet-blue"></span><span class="title-orbit"></span></div>
+        <div class="title-art" aria-hidden="true">
+          <span class="planet planet-red">
+            <svg class="orbit-print" viewBox="-100 -100 200 200" fill="none">
+              <defs>
+                <clipPath id="red-disc"><circle r="99.8"/></clipPath>
+                <pattern id="copper-etch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+                  <path d="M0 0V3" stroke="#511e1c" stroke-width=".8"/>
+                </pattern>
+              </defs>
+              <g clip-path="url(#red-disc)">
+                <path d="M-94 36Q-24 79 39 15T105-73V110H-105Z" fill="#792e29" opacity=".24"/>
+                <path d="M-106 29Q-33 86 41 16T108-60V110H-106Z" fill="url(#copper-etch)" opacity=".75"/>
+                <g transform="rotate(-27)" stroke="#ffdda5" stroke-width=".55" opacity=".62">
+                  <ellipse rx="123" ry="33"/><ellipse rx="124" ry="29" stroke-dasharray="1 3"/>
+                  <path d="M-102-11Q-33 22 107-12M-100-9Q-41 24 99-8"/>
+                </g>
+                <circle cx="-29" cy="-29" r="13" stroke="#ffe0a6" stroke-dasharray="1 2"/>
+                <circle cx="-29" cy="-29" r="8" fill="#762f28" opacity=".8"/>
+                <path d="M-35-34A8 8 0 0 1-23-34" stroke="#fff1cd" stroke-width="1.2"/>
+              </g>
+              <g stroke="currentColor" stroke-width=".65">
+                <path d="M-94 56A110 110 0 0 1 43-101" stroke-dasharray="1 2"/>
+                <path d="M-101 45A111 111 0 0 1 36-105M-108 30A112 112 0 0 1-84-74"/>
+                <g class="orbit-witness" transform="translate(-109 21)"><circle r="4"/><path d="M-7 0H7"/></g>
+                <g class="orbit-witness" transform="translate(-107 -30)"><path d="M0-5 5 0 0 5-5 0Z"/></g>
+                <g class="orbit-witness" transform="translate(-82 -75)"><path d="M0-5 5 4H-5Z"/></g>
+                <g class="orbit-witness" transform="translate(-38 -104)"><path d="M0-7 2-2 7 0 2 2 0 7-2 2-7 0-2-2Z"/></g>
+              </g>
+            </svg>
+          </span>
+          <span class="planet planet-blue"></span><span class="title-orbit"></span>
+        </div>
         <h1>PLΛNETS</h1>
+        <p id="opening-lore" class="opening-lore"></p>
         <div class="mode-picks">
           <button class="mode-button mode-primary" data-mode="ai"><span class="mode-button-label">Дуэль с сущностью</span></button>
           <button class="mode-button" data-mode="pvp"><span class="mode-button-label">Локальная дуэль</span></button>
@@ -21,7 +53,7 @@
         <div id="career-progress" class="career-progress" role="group" aria-label="Планетарные открытия">
           <div class="career-progress-head"><span>Планетарные открытия</span><b id="career-percent">0%</b></div>
           <div class="career-progress-track" role="progressbar" aria-label="Планетарные открытия" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="career-progress-fill"></i></div>
-          <button id="open-roster" class="roster-open" type="button">Открыть ростер</button>
+          <button id="open-roster" class="roster-open" type="button">Смотреть открытия</button>
         </div>
       </section>
 
@@ -33,7 +65,7 @@
             <div id="skin-showcase" class="skin-showcase">
               <span class="showcase-orbit orbit-one"></span><span class="showcase-orbit orbit-two"></span>
               <span class="showcase-orb skin-orb skin-plain"><i id="skin-showcase-core" class="showcase-core-mark" aria-hidden="true"></i></span>
-              <div class="showcase-copy"><strong id="skin-showcase-name">Архэ</strong><small id="skin-showcase-idea">ИСТОК МАТЕРИИ</small><small id="skin-showcase-bonus" class="skin-showcase-bonus"></small><small id="skin-showcase-synergy" class="skin-showcase-synergy"></small></div>
+              <div class="showcase-copy"><strong id="skin-showcase-name">Архэ</strong><small id="skin-showcase-idea">ИСТОК МАТЕРИИ</small><p id="skin-showcase-lore" class="showcase-lore"></p><small id="skin-showcase-bonus" class="skin-showcase-bonus"></small><small id="skin-showcase-synergy" class="skin-showcase-synergy"></small></div>
             </div>
           </section>
           <section class="skin-pick-column" aria-label="Выбор внешнего слоя и ядра">
@@ -44,7 +76,7 @@
         <div class="skin-start-row">
           <button id="skin-return-blue" class="skin-return-blue hidden" type="button" aria-label="Вернуться к выбору синего игрока">←</button>
           <button id="skin-start" class="skin-start">НАЧАТЬ БИТВУ ПЛАНЕТ</button>
-          <div id="ai-difficulty" class="ai-difficulty" aria-label="Статус сущности"></div>
+          <div id="ai-difficulty" class="ai-difficulty" aria-label="Выбор соперника"></div>
         </div>
       </section>
 
@@ -60,7 +92,8 @@
             <div class="virtual-stick" data-player="0" aria-label="Стик синей планеты"><span class="stick-ring"></span><i class="stick-knob"></i></div>
             <div class="virtual-stick" data-player="1" aria-label="Стик красной планеты"><span class="stick-ring"></span><i class="stick-knob"></i></div>
           </div>
-          <div id="round-intro" class="round-intro hidden"><strong>Да начнется битва!</strong></div>
+          <div id="round-intro" class="round-intro hidden"><strong>Да начнется битва!</strong><p id="entity-quote" class="entity-quote hidden"></p></div>
+          <div id="synergy-signal" class="synergy-signal hidden" role="status" aria-live="polite"></div>
           <p id="first-round-hint" class="first-round-hint hidden" role="status"></p>
           <div id="curtain" class="curtain hidden" aria-live="assertive"><h2 id="curtain-title">Раунд завершен!</h2><p id="curtain-continue" class="curtain-continue">Дальше<span></span></p></div>
         </div>
@@ -104,6 +137,7 @@
           <h2 id="universe-key-title">Ключ вселенной</h2>
           <p class="universe-key-current">Ключ текущей вселенной — <b id="universe-current-key">AAA</b><button id="universe-key-copy" type="button">КОПИРОВАТЬ</button></p>
           <label for="universe-key-input">ОБНОВИ ВСЕЛЕННУЮ ДРУГИМ КЛЮЧОМ</label>
+          <p class="key-lore">Запиши ключ, чтобы вернуться к этой вселенной</p>
           <input id="universe-key-input" type="text" inputmode="text" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="universe-key-status">
           <p id="universe-key-status" class="universe-key-status" aria-live="polite"></p>
           <button id="universe-key-apply" class="mode-button mode-primary" type="button">ПЕРЕПРОГРАММИРОВАТЬ</button>
@@ -112,19 +146,20 @@
 
       <section id="upgrade" class="screen upgrade-screen hidden">
         <header class="upgrade-head"><button id="upgrade-menu" class="back-button" aria-label="Пауза">×</button><span id="upgrade-context"></span><span></span></header>
+        <p id="upgrade-story" class="upgrade-story hidden" role="status"></p>
         <div class="upgrade-boards">
           <section class="upgrade-side upgrade-red" id="upgrade-side-two">
             <header><i></i><small id="upgrade-role-two"></small></header>
             <div id="card-offers-two" class="card-offers"></div>
             <div class="upgrade-identity red-player-caption"><strong id="upgrade-name-two">ПЛАНЕТА КРАСНОЙ СУЩНОСТИ</strong><small id="upgrade-body-two"></small></div>
-            <button id="upgrade-reset-two" class="upgrade-reset hidden" type="button">Перезапустить ростер · 1 очко</button>
+            <button id="upgrade-reset-two" class="upgrade-reset hidden" type="button">Сменить карты · 1 очко</button>
             <div class="opponent-selection" aria-hidden="true"><span>ВЫБОР СОПЕРНИКА</span></div>
           </section>
           <div class="upgrade-center-title"><span></span><h2 id="upgrade-title">ВЫБОР УЛУЧШЕНИЯ</h2><span></span></div>
           <section class="upgrade-side upgrade-blue" id="upgrade-side-one">
             <header><i></i><div class="upgrade-identity"><strong id="upgrade-name-one">ПЛАНЕТА СИНЕЙ СУЩНОСТИ</strong><small id="upgrade-body-one"></small></div><small id="upgrade-role-one"></small></header>
             <div id="card-offers-one" class="card-offers"></div>
-            <button id="upgrade-reset-one" class="upgrade-reset hidden" type="button">Перезапустить ростер · 1 очко</button>
+            <button id="upgrade-reset-one" class="upgrade-reset hidden" type="button">Сменить карты · 1 очко</button>
           </section>
         </div>
       </section>
@@ -132,6 +167,7 @@
       <section id="ending" class="screen ending-screen hidden">
         <div class="ending-art" aria-hidden="true"><span></span></div>
         <h2 id="ending-title">Планета выжила</h2>
+        <p id="ending-story" class="ending-story hidden"></p>
         <div class="career-summary"><div class="career-xp"><div class="career-xp-meter"><b id="session-level"></b><div class="career-xp-track" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuemax="160"><i id="session-xp-fill"></i></div></div></div><div class="career-unlocks"><div id="session-relics" class="unlock-list"></div><div id="session-skins" class="unlock-list"></div></div></div>
         <button id="play-again" class="mode-button mode-primary">Сразиться еще раз</button><button id="ending-menu" class="text-button">В меню</button>
       </section>
